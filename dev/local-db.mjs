@@ -1,4 +1,4 @@
-// Runs the real migration outside Supabase: in YERD's Postgres for local play, in memory for tests.
+// Runs the real migration outside Supabase: in your own Postgres for local play, in memory for tests.
 import { PGlite } from '@electric-sql/pglite'
 import pg from 'pg'
 import { readFile, readdir } from 'node:fs/promises'

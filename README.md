@@ -22,7 +22,15 @@ On the way down you pass six zones, from the Sunset shallows to the Freellion tr
 
 Inspired by [krillion.io](https://krillion.io). The code, art and questions here are our own, and the answers come from the open data listed below.
 
-## Play on this computer
+## Run it locally
+
+You need Node and a Postgres database. Put its address in `.env.local`:
+
+```bash
+LOCAL_DATABASE_URL=postgres://user:password@localhost:5432/freellion
+```
+
+Then install and start. The first start creates the tables and loads the questions.
 
 ```bash
 npm install
@@ -32,7 +40,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Without Supabase keys, the game uses the `freellion` database in YERD's Postgres, so YERD must be running. The login buttons are stand-ins for Google. To use another Postgres, set `LOCAL_DATABASE_URL` in `.env.local`.
+Open http://localhost:5173.
 
 `npm test` checks the rules. `npm run data` rebuilds the answers from `data/prompts.mjs` (about two minutes the first time).
 

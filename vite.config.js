@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { json } from 'node:stream/consumers'
 
-// Without Supabase keys, `npm run dev` answers the same calls from Postgres on this computer (YERD).
+// Without Supabase keys, `npm run dev` answers the same calls from Postgres on this computer.
 const localBackend = url => ({
   name: 'local-backend',
   apply: 'serve',
