@@ -137,6 +137,9 @@ input::placeholder { color: var(--soft); opacity: .8; }
 
 .login { display: grid; gap: .75rem; justify-items: start; margin-block: 1.25rem }
 .login p { margin: 0 }
+.google { display: flex; align-items: center; gap: .6rem; background: #fff; color: #1f1f1f; }
+.google:hover { background: #e8eef7; }
+.google:focus-visible { outline-color: var(--deep); }
 
 /* Home: starts just under the waterline and sinks as you scroll */
 main:has(.home) { align-content: start; padding-top: 19dvh; }
