@@ -11,6 +11,7 @@ create table game.members (
   name text not null check (char_length(name) between 1 and 24),
   joined_at timestamptz not null default now()
 );
+create unique index one_player_per_name on game.members (lower(name));
 
 create table game.packs (slug text primary key, name text not null, sort int not null);
 
@@ -92,12 +93,13 @@ create function game.points(t int) returns int language sql immutable set search
 as $$ select (array[10, 25, 50, 80, 100])[t + 1] $$;
 
 -- "The Pad Thaï!" and "padthai" are the same answer.
+-- "C#" is "C Sharp", and the signs in "Nidoran♀" and "Nidoran♂" count as letters.
 -- Drops accents, a leading article and punctuation. Plain SQL because not every Postgres has the unaccent extension.
 create function game.norm(raw text) returns text language sql immutable set search_path = ''
 as $$
   select regexp_replace(
     regexp_replace(
-      replace(replace(replace(replace(replace(translate(regexp_replace(lower(normalize(raw, NFKD)), '[\u0300-\u036f]', '', 'g'), 'øłđðħıŋʉ', 'olddhinu'),
+      replace(replace(replace(replace(replace(translate(regexp_replace(regexp_replace(lower(normalize(raw, NFKD)), '[\u0300-\u036f]', '', 'g'), '\y([a-g])#', '\1sharp', 'g'), 'øłđðħıŋʉ♀♂', 'olddhinufm'),
         'þ', 'th'), 'ß', 'ss'), 'æ', 'ae'), 'œ', 'oe'), '&', ' and '),
       '^\s*(the|a|an|ang)\s+', ''),
     '[^a-z0-9]', '', 'g')
@@ -228,8 +230,12 @@ begin
     raise exception 'Log in to join the leaderboard.' using errcode = '42501';
   end if;
   if p_name is null or char_length(trim(p_name)) not between 1 and 24 then raise exception 'Use a name of up to 24 characters.'; end if;
-  insert into game.members (user_id, name) values (auth.uid(), trim(p_name))
-  on conflict (user_id) do update set name = excluded.name;
+  begin
+    insert into game.members (user_id, name) values (auth.uid(), trim(p_name))
+    on conflict (user_id) do update set name = excluded.name;
+  exception when unique_violation then
+    raise exception 'That name is taken. Pick another one.';
+  end;
 end $$;
 
 create function public.start_dive(p_pack text default null, p_challenge uuid default null) returns uuid
@@ -237,6 +243,10 @@ language plpgsql security definer set search_path = ''
 as $$
 declare me uuid := game.me(); new_id uuid;
 begin
+  -- Far more than anyone can play, but it stops a script from filling the database.
+  if (select count(*) from game.dives where user_id = me and started_at > now() - interval '1 hour') >= 60 then
+    raise exception 'That is a lot of dives. Try again in an hour.';
+  end if;
   if p_challenge is not null then
     if not exists (select 1 from game.dives join game.members using (user_id) where id = p_challenge and finished_at is not null) then
       raise exception 'That challenge no longer exists.';
@@ -427,7 +437,7 @@ begin
       insert into game.spellings values (pr, game.norm(p_label), aid, 'review');
     end if;
     insert into game.spellings values (pr, nm, aid, 'review') on conflict do nothing;
-    select label, tier into lbl, t from game.answers where id = aid;
+    select label, game.tier_now(id) into lbl, t from game.answers where id = aid;
   end if;
 
   for r in select x.id, x.dive_id, x.pos from game.rejected x join game.steps s using (dive_id, pos)

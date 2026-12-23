@@ -81,7 +81,9 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
         const zone = zoneAt(v.score * 10), fresh = zone > zoneAt(score * 10)
         if (fresh) setTimeout(() => sound.zone(zone), 650) // after the notes for the answer
         setReveal({ ...v, typed, entered: fresh ? ZONES[zone].name : undefined, met: metBy(v.score * 10).filter(c => c.depth > score * 10).at(-1) })
-      } else if (v.status !== 'late') {
+      } else if (v.status === 'late') {
+        await timeUp(prompt.pos) // this clock can lag the server's, for example after the phone slept
+      } else {
         sound.no()
         setHint(v.status === 'unclear' ? `“${typed}” could be two things. Check the spelling.` : `“${typed}” is not on our list. Try another.`)
         input.current!.select()

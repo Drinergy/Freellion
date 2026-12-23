@@ -59,7 +59,8 @@ await pool(prompts.filter(p => p.where), 3, async p => {
     })))
   } catch (e) { failed.push(`${p.id}: ${e.message}`) }
 })
-console.error('names done, failed:', failed.length)
+// Stop before writing: loading a seed with missing answers would delete the good ones.
+if (failed.length) { console.error('Nothing written. Failed:\n' + failed.join('\n')); process.exit(1) }
 
 // 2. Tiers. Fame is how many wikis cover an answer, how much Wikidata records about it, and how often people read about it.
 const CUTS = [0.1, 0.3, 0.6, 0.9]
@@ -116,6 +117,6 @@ for (const p of prompts) {
   lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, answers }))
   console.log(p.id.padEnd(20), String(answers.length).padStart(4), '|', answers.slice(0, 5).map(a => a.label).join(', '), '...', answers.slice(-3).map(a => a.label).join(', '))
 }
+// Anyone can edit Wikidata, so a label must never be able to close the $json$ quote.
 await writeFile(new URL('../supabase/seed.sql', import.meta.url), `insert into game.packs values ${packs.map(([slug, name], i) => `('${slug}', '${name}', ${i + 1})`).join(', ')}
-  on conflict (slug) do update set name = excluded.name, sort = excluded.sort;\n` + lines.map(l => `select game.load_prompt($json$${l}$json$);\n`).join(''))
-if (failed.length) { console.error('\nFAILED:\n' + failed.join('\n')); process.exitCode = 1 }
+  on conflict (slug) do update set name = excluded.name, sort = excluded.sort;\n` + lines.map(l => `select game.load_prompt($json$${l.replaceAll('$', '\\u0024')}$json$);\n`).join(''))

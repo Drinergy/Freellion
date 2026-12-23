@@ -1,4 +1,4 @@
-import { test, before } from 'node:test'
+import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { openDb, rpc } from '../dev/local-db.mjs'
 
@@ -31,6 +31,8 @@ before(async () => {
   await ana('set_name', { p_name: 'Ana' })
   await ben('set_name', { p_name: 'Ben' })
 })
+
+after(() => db.close())
 
 async function play(who, dive, guess) {
   for (let p; (p = await who('next_prompt', { p_dive: dive })); )
@@ -146,6 +148,14 @@ test('Drift drops an overused answer one tier, only after 20 plays', async () =>
   assert.equal(await tier(), 4)
   await add(1)
   assert.equal(await tier(), 3)
+
+  // A misspelling approved in Review follows the same rule.
+  const { rows: [{ id: dive }] } = await db.query('insert into game.dives (user_id, finished_at) values ($1, now()) returning id', [ANA])
+  await db.query("insert into game.steps (dive_id, pos, prompt_id, done_at) values ($1, 1, 'f9', now())", [dive])
+  await db.query("insert into game.rejected (dive_id, pos, body, norm, status) values ($1, 1, 'Lakhsah', 'lakhsah', 'pending')", [dive])
+  await service('review_settle', { p_id: (await service('review_list'))[0].id, p_label: 'Laksa' })
+  assert.equal((await db.query('select tier from game.steps where dive_id = $1', [dive])).rows[0].tier, 3)
+  await db.query('delete from game.dives where id = $1', [dive])
 })
 
 test('guests play, but need to log in for the leaderboard and challenges', async () => {
@@ -168,6 +178,14 @@ test('guests play, but need to log in for the leaderboard and challenges', async
   await eve('set_name', { p_name: 'Eve' })
   assert.equal((await eve('leaderboard')).find(r => r.me).dives, 2)
   assert.equal((await ana('challenge_info', { p_dive: dive })).name, 'Eve')
+  await db.query('delete from auth.users where id = $1', [EVE])
+})
+
+test('names are unique, and nobody can start endless dives', async () => {
+  await assert.rejects(ben('set_name', { p_name: 'ANA' }), /name is taken/)
+  await ben('set_name', { p_name: 'Ben' })
+  for (let i = 0; i < 60; i++) await guest('start_dive')
+  await assert.rejects(guest('start_dive'), /lot of dives/)
   await db.query('delete from auth.users where id = $1', [EVE])
 })
 
