@@ -85,7 +85,7 @@ export const api = {
   },
   nextPrompt: (p_dive: string) => call<Prompt | null>('next_prompt', { p_dive }),
   submit: (p_dive: string, p_pos: number, p_text: string) => call<Verdict>('submit_answer', { p_dive, p_pos, p_text }),
-  endPrompt: (p_dive: string, p_pos: number) => call<void>('end_prompt', { p_dive, p_pos }),
+  endPrompt: (p_dive: string, p_pos: number) => call<Extract<Verdict, { status: 'accepted' }> | null>('end_prompt', { p_dive, p_pos }),
   result: (p_dive: string) => call<Result>('dive_result', { p_dive }),
   sendForReview: (p_rejected: number) => call<void>('send_for_review', { p_rejected }),
   challenge: (p_dive: string) => call<Challenge | null>('challenge_info', { p_dive }),

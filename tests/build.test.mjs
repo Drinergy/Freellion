@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { access, cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -17,14 +17,22 @@ before(async () => {
 })
 after(() => rm(dir, { recursive: true }))
 const seed = () => join(dir, 'supabase/seed.sql')
-const build = reply => new Promise(done => {
+const run = (script, reply) => new Promise(done => {
   const stub = `const later = setTimeout; globalThis.setTimeout = (f, ms, ...a) => later(f, 0, ...a); globalThis.fetch = async () => (${reply})`
-  execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(stub), join(dir, 'scripts/build-data.mjs')], e => done(e?.code ?? 0))
+  execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(stub), join(dir, 'scripts', script)], e => done(e?.code ?? 0))
 })
+
+const build = reply => run('build-data.mjs', reply)
 
 test('a failed download writes nothing', async () => {
   assert.equal(await build('{ ok: false, status: 503, headers: { get: () => null } }'), 1)
   await assert.rejects(access(seed()))
+
+  const views = join(dir, 'data/views.json'), before = await readFile(views, 'utf8')
+  await mkdir(join(dir, 'data/cache'), { recursive: true })
+  await writeFile(join(dir, 'data/cache/a.json'), '{"results":{"bindings":[{"title":{"value":"Ramen"}}]}}')
+  assert.equal(await run('build-views.mjs', '{ ok: false, status: 503 }'), 1)
+  assert.equal(await readFile(views, 'utf8'), before)
 })
 
 test('a hostile Wikidata name stays plain text', async () => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, TIERS, type Prompt } from './api'
+import { api, TIERS, type Prompt, type Verdict } from './api'
 import { metBy } from './creatures'
 import { scene } from './scene'
 import { sound } from './sound'
@@ -41,15 +41,27 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
   useEffect(() => { if (!started.current) { started.current = true; next() } }, [next])
   useEffect(() => { if (prompt && !reveal) input.current?.focus() }, [prompt, reveal])
 
+  const accept = useCallback((v: Extract<Verdict, { status: 'accepted' }>, typed: string) => {
+    setError('')
+    sound.tier(v.tier)
+    setScore(v.score)
+    scene.sink(v.score * 10)
+    scene.light(1)
+    const zone = zoneAt(v.score * 10), fresh = zone > zoneAt(score * 10)
+    if (fresh) setTimeout(() => sound.zone(zone), 650) // after the notes for the answer
+    setReveal({ ...v, typed, entered: fresh ? ZONES[zone].name : undefined, met: metBy(v.score * 10).filter(c => c.depth > score * 10).at(-1) })
+  }, [score])
+
   const timeUp = useCallback(async (pos: number) => {
     busy.current = true
     // If this call is lost, the server closes the prompt by its own clock.
-    await api.endPrompt(dive, pos).catch(() => {})
+    const v = await api.endPrompt(dive, pos).catch(() => null)
     busy.current = false
+    if (v) return accept(v, v.label) // it was accepted, but the reply got lost
     sound.timeout()
     scene.light(0)
     setReveal('timeout')
-  }, [dive])
+  }, [dive, accept])
 
   useEffect(() => {
     if (!prompt || reveal) return
@@ -74,13 +86,7 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     try {
       const v = await api.submit(dive, prompt.pos, typed)
       if (v.status === 'accepted') {
-        sound.tier(v.tier)
-        setScore(v.score)
-        scene.sink(v.score * 10)
-        scene.light(1)
-        const zone = zoneAt(v.score * 10), fresh = zone > zoneAt(score * 10)
-        if (fresh) setTimeout(() => sound.zone(zone), 650) // after the notes for the answer
-        setReveal({ ...v, typed, entered: fresh ? ZONES[zone].name : undefined, met: metBy(v.score * 10).filter(c => c.depth > score * 10).at(-1) })
+        accept(v, typed)
       } else if (v.status === 'late') {
         await timeUp(prompt.pos) // this clock can lag the server's, for example after the phone slept
       } else {

@@ -16,9 +16,10 @@ for (const f of await readdir(CACHE)) {
   for (const b of body.results?.bindings ?? []) if (b.title) views.set(b.title.value.replaceAll(' ', '_'), [[], 0])
 }
 
+const failed = []
 async function read(url, line) {
   const r = await fetch(url, { headers: { 'user-agent': 'freellion-data/0.1' }, signal: AbortSignal.timeout(300_000) })
-  if (!r.ok) return console.error('skipped', url, r.status)
+  if (!r.ok) return failed.push(`${url}: HTTP ${r.status}`)
   const body = Readable.fromWeb(r.body)
   for await (const l of createInterface({ input: url.endsWith('.gz') ? body.pipe(createGunzip()) : body })) line(l)
 }
@@ -40,6 +41,8 @@ const jobs = [
   ...Array.from({ length: 24 }, (_, i) => () => read(`https://analytics.wikimedia.org/published/datasets/country_project_page/2026-${month(1 + (i >> 1))}-${i % 2 ? '19' : '05'}.tsv`, philippines)),
 ]
 await Promise.all([0, 1].map(async () => { for (let job; (job = jobs.shift()); ) await job() }))
+// Stop before writing: missing reads would quietly change every Tier.
+if (failed.length) { console.error('Nothing written. Failed:\n' + failed.join('\n')); process.exit(1) }
 
 const steady = hours => hours.reduce((a, b) => a + b, 0) - Math.max(0, ...hours.filter(Boolean))
 const out = Object.fromEntries([...views].map(([t, [hours, days]]) => [t, [steady(hours), days]]).filter(([, v]) => v[0] || v[1]).sort(([a], [b]) => (a < b ? -1 : 1)).map(([t, v]) => [t.replaceAll('_', ' '), v]))

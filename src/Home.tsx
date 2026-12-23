@@ -97,8 +97,9 @@ function Taster() {
 
 function Board() {
   const [rows, setRows] = useState<Row[] | null>(null)
+  const [failed, setFailed] = useState(false)
   const [span, setSpan] = useState<'week' | 'all'>('week')
-  useEffect(() => { api.leaderboard().then(setRows, () => setRows([])) }, [])
+  useEffect(() => { api.leaderboard().then(setRows, () => setFailed(true)) }, [])
   const ranked = (rows ?? []).filter(r => r[span] !== null).sort((a, b) => b[span]! - a[span]!)
   return (
     <section className="board">
@@ -109,6 +110,7 @@ function Board() {
           <button className="link" aria-pressed={span === 'all'} onClick={() => setSpan('all')}>All time</button>
         </div>
       </div>
+      {failed && <p className="note" role="alert">Could not load the leaderboard. Refresh the page to try again.</p>}
       {rows && !ranked.length && <p className="note">Nobody has finished a dive {span === 'week' ? 'this week' : 'yet'}. Go first.</p>}
       {ranked.length > 0 && <ol className="ropes">{ranked.map((r, i) => (
         <li key={r.name} className={r.me ? 'me' : ''} data-zone={zoneAt(r[span]! * 10)} style={{ '--depth': r[span]! / 700 } as React.CSSProperties}>

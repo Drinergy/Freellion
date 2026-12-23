@@ -56,7 +56,7 @@ Open http://localhost:5173.
 1. **Supabase**: create a project. Under Connect, copy the session pooler connection string, then load the game:
 
    ```bash
-   psql "YOUR_CONNECTION_STRING" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261224000000_freellion.sql -f supabase/seed.sql
+   cat supabase/migrations/*.sql supabase/seed.sql | psql "YOUR_CONNECTION_STRING" -v ON_ERROR_STOP=1 -1 -f -
    ```
 
 2. **Google sign-in**: in Google Cloud, create an OAuth client of type "Web application". Its redirect address is shown in Supabase under Authentication, Providers, Google. Paste the client ID and secret there. In the same Authentication settings, turn on anonymous sign-ins (guests need it) and manual linking (it keeps a guest's dives when they log in).
@@ -67,7 +67,7 @@ Anyone with the address can play as a guest. Anyone who logs in appears on the l
 
 The free Supabase plan pauses a project after about a week with little activity. Restart it from the Supabase dashboard.
 
-To load new answers later, run the same `psql` command with only `-f supabase/seed.sql`. Reviewed answers are kept.
+To update a game that is already online, run the same command with only the migration files added since, then `supabase/seed.sql`. Reviewed answers are kept.
 
 ## Review missing answers
 

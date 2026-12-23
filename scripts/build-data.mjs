@@ -119,4 +119,5 @@ for (const p of prompts) {
 }
 // Anyone can edit Wikidata, so a label must never be able to close the $json$ quote.
 await writeFile(new URL('../supabase/seed.sql', import.meta.url), `insert into game.packs values ${packs.map(([slug, name], i) => `('${slug}', '${name}', ${i + 1})`).join(', ')}
-  on conflict (slug) do update set name = excluded.name, sort = excluded.sort;\n` + lines.map(l => `select game.load_prompt($json$${l.replaceAll('$', '\\u0024')}$json$);\n`).join(''))
+  on conflict (slug) do update set name = excluded.name, sort = excluded.sort;
+update game.prompts set live = false;\n` + lines.map(l => `select game.load_prompt($json$${l.replaceAll('$', '\\u0024')}$json$);\n`).join(''))

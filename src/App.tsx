@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, logIn, logInLocally, supabase, type Profile } from './api'
 import { Dive } from './Dive'
 import { Home } from './Home'
@@ -25,7 +25,7 @@ export function App() {
     return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: 'home' }
   })
 
-  const refresh = useCallback(() => api.profile().then(setProfile, e => setError(e.message)), [])
+  const refresh = useCallback(() => { setError(''); return api.profile().then(setProfile, e => setError(e.message)) }, [])
   useEffect(() => {
     const sub = supabase?.auth.onAuthStateChange((_, session) => setUser(session?.user.id ?? '')).data.subscription
     return () => sub?.unsubscribe()
@@ -42,7 +42,10 @@ export function App() {
   useEffect(() => { if (user !== null) refresh() }, [user, refresh])
 
   const home = () => { sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
+  const starting = useRef(false)
   const start = async (pack: string | null, challenge?: string) => {
+    if (starting.current) return // a double click is one dive
+    starting.current = true
     setError('')
     try {
       const dive = await api.startDive(pack, challenge)
@@ -51,7 +54,7 @@ export function App() {
       if (challenge) sessionStorage.removeItem('challenge')
       scene.sink(0)
       setScreen({ at: 'dive', dive })
-    } catch (e) { setError((e as Error).message) }
+    } catch (e) { setError((e as Error).message) } finally { starting.current = false }
   }
   const finish = (dive: string) => { sessionStorage.removeItem('dive'); sessionStorage.setItem('result', dive); setScreen({ at: 'result', dive }) }
 
@@ -61,7 +64,7 @@ export function App() {
         Sound <span aria-hidden="true">{quiet ? 'off' : 'on'}</span>
       </button>
       <main>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p className="error" role="alert">{error} {!profile && screen.at !== 'dive' && <button className="link" onClick={refresh}>Try again</button>}</p>}
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
           : !profile ? !error && <p>Loading…</p>
           : !profile.guest && !profile.name ? <Name onDone={refresh} />

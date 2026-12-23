@@ -16,8 +16,8 @@ const answers = [
   { label: 'Pad thai', tier: 1, aliases: ['Phat thai'] },
   { label: 'Spaghetti', tier: 2, aliases: [] },
   { label: 'Laksa', tier: 4, aliases: ['The Curry Mee'] },
-  { label: 'Mango', tier: 1, aliases: [] },
-  { label: 'Mangs', tier: 1, aliases: [] },
+  { label: 'Papaya', tier: 1, aliases: [] },
+  { label: 'Papays', tier: 1, aliases: [] },
   { label: 'Toy Story 2', tier: 1, aliases: [] },
   { label: 'Iran', tier: 1, aliases: [] },
 ]
@@ -63,18 +63,19 @@ test('matching: spelling, aliases, typos and unclear guesses', async () => {
   assert.equal(await say('🍜'), 'unknown')
   assert.equal(await say('Toy Story 3'), 'unknown', 'a different number is a different answer')
   assert.equal(await say('Iraq'), 'unknown', 'short words get no typos')
-  assert.equal(await say('Mangx'), 'unclear')
+  assert.equal(await say('Papayx'), 'unclear')
   const hit = async t => (await db.query("select a.label from game.match('f0', game.norm($1)) m join game.answers a on a.id = m", [t])).rows.map(r => r.label)
   assert.deepEqual(await hit('  PAD-THAÏ! '), ['Pad thai'])
   assert.deepEqual(await hit('phat thai'), ['Pad thai'])
   assert.deepEqual(await hit('curry mee'), ['Laksa'])
-  assert.deepEqual(await hit('laksaa'), ['Laksa'])
+  assert.deepEqual(await hit('laksaa'), [], 'one typo needs 6 letters')
   assert.deepEqual(await hit('spagheti'), ['Spaghetti'])
   assert.deepEqual(await hit('spagetii'), [], 'two typos need 9 letters')
-  assert.deepEqual(await hit('Mango'), ['Mango'], 'exact beats close')
+  assert.deepEqual(await hit('Papaya'), ['Papaya'], 'exact beats close')
   const ok = await ana('submit_answer', { p_dive: dive, p_pos: pos, p_text: 'laksa' })
   assert.deepEqual(ok, { status: 'accepted', label: 'Laksa', tier: 4, points: 100, score: 100 })
   assert.equal(await say('ramen'), 'late', 'a settled prompt stays settled')
+  assert.deepEqual(await ana('end_prompt', { p_dive: dive, p_pos: pos }), ok, 'a lost reply can be fetched again')
   await assert.rejects(ben('next_prompt', { p_dive: dive }), /not yours/)
 })
 
@@ -88,6 +89,7 @@ test('the clock is kept by the server', async () => {
   await db.query("update game.steps set served_at = now() - interval '28 seconds' where dive_id = $1 and pos = 1", [dive])
   assert.equal((await ana('submit_answer', { p_dive: dive, p_pos: 1, p_text: 'ramen' })).status, 'late')
   assert.equal((await ana('next_prompt', { p_dive: dive })).pos, 2)
+  assert.equal(await ana('end_prompt', { p_dive: dive, p_pos: 1 }), null)
   assert.equal((await ana('submit_answer', { p_dive: dive, p_pos: 5, p_text: 'ramen' })).status, 'late', 'no answering ahead')
 })
 
@@ -138,6 +140,30 @@ test('Review adds points to the original dive and teaches the game', async () =>
   assert.equal(rows.length, 1, 'reloading the data keeps reviewed answers')
 })
 
+test('renamed answers keep reviewed spellings, and removed prompts retire', async () => {
+  await load('m0', 'movies', [{ label: 'We Will Rock You', tier: 0, aliases: [] }])
+  const id = (await db.query("select id from game.answers where prompt_id = 'm0'")).rows[0].id
+  await db.query("insert into game.spellings values ('m0', 'rockyou', $1, 'review')", [id])
+  const hit = async t => (await db.query("select a.label from game.match('m0', $1) m join game.answers a on a.id = m", [t])).rows.map(r => r.label)
+  const renamed = { label: 'We Will Rock You (song)', tier: 0, aliases: ['We Will Rock You'] }
+  for (let i = 0; i < 2; i++) {
+    await load('m0', 'movies', [renamed])
+    assert.deepEqual(await hit('rockyou'), [renamed.label])
+  }
+  // The new name may be the very spelling that Review taught.
+  await load('m0', 'movies', [{ label: 'Rock You', tier: 0, aliases: [] }])
+  assert.deepEqual(await hit('rockyou'), ['Rock You'])
+
+  const movies = async () => (await ana('my_profile')).packs.find(p => p.slug === 'movies').prompts
+  const picked = async () => (await db.query('select * from game.steps where dive_id = $1', [await ana('start_dive', { p_pack: 'movies' })])).rows.length
+  assert.deepEqual([await movies(), await picked()], [1, 1])
+  await db.query("update game.prompts set live = false where id = 'm0'") // what seed.sql does first
+  assert.deepEqual([await movies(), await picked()], [0, 0])
+  await load('m0', 'movies', [renamed])
+  assert.equal(await movies(), 1)
+  await db.query("delete from game.prompts where id = 'm0'")
+})
+
 test('Drift drops an overused answer one tier, only after 20 plays', async () => {
   const id = (await db.query("select id from game.answers where prompt_id = 'f9' and label = 'Laksa'")).rows[0].id
   const tier = async () => (await db.query('select game.tier_now($1) t', [id])).rows[0].t
@@ -182,7 +208,10 @@ test('guests play, but need to log in for the leaderboard and challenges', async
 })
 
 test('names are unique, and nobody can start endless dives', async () => {
-  await assert.rejects(ben('set_name', { p_name: 'ANA' }), /name is taken/)
+  for (const copy of ['ANA', 'A\u200bna', '\u00a0Ana\u202e', 'Ａｎａ']) await assert.rejects(ben('set_name', { p_name: copy }), /name is taken/, JSON.stringify(copy))
+  await assert.rejects(ben('set_name', { p_name: '\u200b \u3164' }), /up to 24/)
+  await ben('set_name', { p_name: ' Niña  Cruz ' })
+  assert.ok((await ana('leaderboard')).some(r => r.name === 'Niña Cruz'))
   await ben('set_name', { p_name: 'Ben' })
   for (let i = 0; i < 60; i++) await guest('start_dive')
   await assert.rejects(guest('start_dive'), /lot of dives/)

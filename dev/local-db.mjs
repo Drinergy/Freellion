@@ -6,7 +6,7 @@ import { readFile, readdir } from 'node:fs/promises'
 const root = new URL('../supabase/', import.meta.url)
 
 // The parts of Supabase the migration relies on. Roles belong to the whole server, so they may exist already.
-const SUPABASE = `
+export const SUPABASE = `
   do $$ declare r text; begin
     foreach r in array array['anon', 'authenticated', 'service_role'] loop
       if not exists (select 1 from pg_roles where rolname = r) then execute format('create role %I nologin', r); end if;
@@ -40,14 +40,19 @@ function connect(url) {
   }
 }
 
-export async function openDb({ url, seed } = {}) {
-  const db = url ? connect(url) : await PGlite.create()
-  const { rows } = await db.query("select to_regclass('game.dives') is not null as ready")
+export async function openDb({ url, seed, db } = {}) {
+  db ??= url ? connect(url) : await PGlite.create()
   await db.transaction(async tx => {
-    if (!rows[0].ready) {
-      await tx.exec(SUPABASE)
-      for (const f of (await readdir(new URL('migrations/', root))).sort())
-        await tx.exec(await readFile(new URL('migrations/' + f, root), 'utf8'))
+    const { rows: [has] } = await tx.query("select to_regclass('game.dives') is not null as game, to_regclass('public.local_migrations') is not null as list")
+    if (!has.game) await tx.exec(SUPABASE)
+    if (!has.list) await tx.exec('create table public.local_migrations (file text primary key)')
+    // Databases from before this list existed already have the first file.
+    if (has.game && !has.list) await tx.query("insert into public.local_migrations values ('20261224000000_freellion.sql')")
+    const done = new Set((await tx.query('select file from public.local_migrations')).rows.map(r => r.file))
+    for (const f of (await readdir(new URL('migrations/', root))).sort()) {
+      if (done.has(f)) continue
+      await tx.exec(await readFile(new URL('migrations/' + f, root), 'utf8'))
+      await tx.query('insert into public.local_migrations values ($1)', [f])
     }
     if (seed) await tx.exec(await readFile(new URL('seed.sql', root), 'utf8'))
   })

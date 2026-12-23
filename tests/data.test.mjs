@@ -13,7 +13,7 @@ const cases = [
   ['sci-language', 'C#', 'C Sharp'], ['sci-language', 'f#', 'F Sharp'], ['vid-pokemon', 'nidoran', 'Nidoran♂'], ['vid-pokemon', 'nidoran♀', 'Nidoran♀'], ['vid-pokemon', 'nidoran♂', 'Nidoran♂'],
   ['sci-language', 'c', 'C'], ['sci-language', 'c++', 'C'], ['sci-element', 'fe', 'Iron'], ['sci-physicist', 'newton', 'Isaac Newton'],
   ['vid-final-fantasy', 'final fantasy 8', 'Final Fantasy VIII'], ['vid-fighting', 'tekken', 'Tekken'], ['spo-nba-player', 'jordan', 'Michael Jordan'],
-  ['ani-fish', 'bangus', 'Milkfish'], ['ani-whale', 'orca', 'Killer whale'], ['bra-fastfood', 'mcdo', "McDonald's"], ['mus-swift', '22', '22'],
+  ['ani-fish', 'bangus', 'Milkfish'], ['ani-whale', 'orca', 'Killer whale'], ['ani-primate', 'tarsius', 'Tarsier'], ['ani-shark', 'carcharodon', 'Great white shark'], ['bra-fastfood', 'mcdo', "McDonald's"], ['mus-swift', '22', '22'],
 ]
 
 test('the real answers load, and everyday spellings find them', async () => {
@@ -27,11 +27,18 @@ test('the real answers load, and everyday spellings find them', async () => {
   const { rows: sharks } = await db.query(`select label, tier from game.answers where prompt_id = 'ani-shark' and label = any($1)`, [tasters.map(t => t[0])])
   assert.equal(tasters.length, 5)
   assert.deepEqual(sharks.map(d => [d.label, d.tier]).sort(), tasters)
+  const { rows: [clever] } = await db.query("select tier from game.answers where prompt_id = 'mus-rapper' and label = 'Zohran Mamdani'")
+  assert.equal(clever.tier, 3, 'famous for something else is not an everyday answer')
   const wrong = []
   for (const [prompt, typed, want] of cases) {
     const { rows } = await db.query('select a.label from game.match($1, game.norm($2)) m join game.answers a on a.id = m', [prompt, typed])
     if (rows.length !== 1 || rows[0].label !== want) wrong.push([prompt, typed, want, rows.map(r => r.label)])
   }
+  for (const [prompt, typed] of [['geo-island', 'Paris'], ['geo-japan', 'China'], ['spo-footballer', 'O. J. Simpson']])
+    assert.deepEqual((await db.query('select * from game.match($1, game.norm($2))', [prompt, typed])).rows, [], `${typed} is not in ${prompt}`)
+  await db.query("insert into game.prompts values ('old', 'food', 'Gone')")
+  await db.exec(await readFile(new URL('../supabase/seed.sql', import.meta.url), 'utf8'))
+  assert.deepEqual((await db.query('select id from game.prompts where not live')).rows, [{ id: 'old' }], 'loading the seed retires what it no longer has')
   await db.close()
   assert.deepEqual(wrong, [])
 })
