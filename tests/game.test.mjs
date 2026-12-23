@@ -212,6 +212,8 @@ test('names are unique, and nobody can start endless dives', async () => {
   await assert.rejects(ben('set_name', { p_name: '\u200b \u3164' }), /up to 24/)
   await ben('set_name', { p_name: ' Niña  Cruz ' })
   assert.ok((await ana('leaderboard')).some(r => r.name === 'Niña Cruz'))
+  for (const copy of ['Nin\u200b\u0303a Cruz', 'Niña Cruz\u2800', 'Niña\u{e0061} Cruz', 'Niña Cruz\u{e0100}'])
+    await assert.rejects(ana('set_name', { p_name: copy }), /name is taken/, JSON.stringify(copy))
   await ben('set_name', { p_name: 'Ben' })
   for (let i = 0; i < 60; i++) await guest('start_dive')
   await assert.rejects(guest('start_dive'), /lot of dives/)
