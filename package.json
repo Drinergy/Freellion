@@ -1,0 +1,28 @@
+{
+  "name": "freellion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test tests/",
+    "data": "node scripts/build-data.mjs",
+    "review": "node --env-file-if-exists=.env.local scripts/review.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/pixelify-sans": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "pg": "^8.23.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

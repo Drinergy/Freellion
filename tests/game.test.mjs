@@ -1,0 +1,177 @@
+import { test, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { openDb, rpc } from '../dev/local-db.mjs'
+
+const ANA = '00000000-0000-0000-0000-00000000000a'
+const BEN = '00000000-0000-0000-0000-00000000000b'
+const EVE = '00000000-0000-0000-0000-00000000000e'
+let db
+const as = who => (fn, args) => rpc(db, 'authenticated', who, fn, args)
+const ana = as(ANA), ben = as(BEN)
+const guest = (fn, args) => rpc(db, 'authenticated', EVE, fn, args, true)
+const service = (fn, args) => rpc(db, 'service_role', null, fn, args)
+
+const answers = [
+  { label: 'Ramen', tier: 0, aliases: [] },
+  { label: 'Pad thai', tier: 1, aliases: ['Phat thai'] },
+  { label: 'Spaghetti', tier: 2, aliases: [] },
+  { label: 'Laksa', tier: 4, aliases: ['The Curry Mee'] },
+  { label: 'Mango', tier: 1, aliases: [] },
+  { label: 'Mangs', tier: 1, aliases: [] },
+  { label: 'Toy Story 2', tier: 1, aliases: [] },
+  { label: 'Iran', tier: 1, aliases: [] },
+]
+const load = (id, pack, list = answers) =>
+  db.query('select game.load_prompt($1)', [JSON.stringify({ id, pack, text: 'Prompt ' + id, answers: list })])
+
+before(async () => {
+  db = await openDb()
+  for (let i = 0; i < 10; i++) await load('f' + i, 'food')
+  for (let i = 0; i < 7; i++) await load('g' + i, 'geography')
+  await ana('set_name', { p_name: 'Ana' })
+  await ben('set_name', { p_name: 'Ben' })
+})
+
+async function play(who, dive, guess) {
+  for (let p; (p = await who('next_prompt', { p_dive: dive })); )
+    await who('submit_answer', { p_dive: dive, p_pos: p.pos, p_text: guess })
+  return who('dive_result', { p_dive: dive })
+}
+
+test('private data and owner tools stay closed', async () => {
+  const visitor = (fn, args) => rpc(db, 'anon', null, fn, args)
+  const profile = await visitor('my_profile')
+  assert.deepEqual([profile.guest, profile.name, profile.packs.length], [true, null, 3])
+  await assert.rejects(visitor('start_dive'), /permission denied/)
+  await assert.rejects(visitor('leaderboard'), /permission denied/)
+  await assert.rejects(ana('review_list'), /permission denied/)
+  await assert.rejects(ana('review_settle', { p_id: 1 }), /permission denied/)
+  await assert.rejects(db.transaction(async tx => {
+    await tx.exec('set local role authenticated')
+    await tx.query('select * from game.answers')
+  }), /permission denied/)
+})
+
+test('matching: spelling, aliases, typos and unclear guesses', async () => {
+  const dive = await ana('start_dive', { p_pack: 'food' })
+  const { pos } = await ana('next_prompt', { p_dive: dive })
+  const say = async t => (await ana('submit_answer', { p_dive: dive, p_pos: pos, p_text: t })).status
+  assert.equal(await say('pizza'), 'unknown')
+  assert.equal(await say(''), 'unknown')
+  assert.equal(await say('🍜'), 'unknown')
+  assert.equal(await say('Toy Story 3'), 'unknown', 'a different number is a different answer')
+  assert.equal(await say('Iraq'), 'unknown', 'short words get no typos')
+  assert.equal(await say('Mangx'), 'unclear')
+  const hit = async t => (await db.query("select a.label from game.match('f0', game.norm($1)) m join game.answers a on a.id = m", [t])).rows.map(r => r.label)
+  assert.deepEqual(await hit('  PAD-THAÏ! '), ['Pad thai'])
+  assert.deepEqual(await hit('phat thai'), ['Pad thai'])
+  assert.deepEqual(await hit('curry mee'), ['Laksa'])
+  assert.deepEqual(await hit('laksaa'), ['Laksa'])
+  assert.deepEqual(await hit('spagheti'), ['Spaghetti'])
+  assert.deepEqual(await hit('spagetii'), [], 'two typos need 9 letters')
+  assert.deepEqual(await hit('Mango'), ['Mango'], 'exact beats close')
+  const ok = await ana('submit_answer', { p_dive: dive, p_pos: pos, p_text: 'laksa' })
+  assert.deepEqual(ok, { status: 'accepted', label: 'Laksa', tier: 4, points: 100, score: 100 })
+  assert.equal(await say('ramen'), 'late', 'a settled prompt stays settled')
+  await assert.rejects(ben('next_prompt', { p_dive: dive }), /not yours/)
+})
+
+test('the clock is kept by the server', async () => {
+  const dive = await ana('start_dive', { p_pack: 'food' })
+  await ana('next_prompt', { p_dive: dive })
+  await db.query("update game.steps set served_at = now() - interval '10 seconds' where dive_id = $1 and pos = 1", [dive])
+  const again = await ana('next_prompt', { p_dive: dive })
+  assert.equal(again.pos, 1)
+  assert.ok(again.seconds < 15.1, 'reloading does not restart the clock')
+  await db.query("update game.steps set served_at = now() - interval '28 seconds' where dive_id = $1 and pos = 1", [dive])
+  assert.equal((await ana('submit_answer', { p_dive: dive, p_pos: 1, p_text: 'ramen' })).status, 'late')
+  assert.equal((await ana('next_prompt', { p_dive: dive })).pos, 2)
+  assert.equal((await ana('submit_answer', { p_dive: dive, p_pos: 5, p_text: 'ramen' })).status, 'late', 'no answering ahead')
+})
+
+test('a perfect dive is 700, and no prompt repeats before all are seen', async () => {
+  const { score, steps } = await play(ben, await ben('start_dive'), 'laksa')
+  assert.equal(score, 700)
+  const next = await play(ben, await ben('start_dive'), 'ramen')
+  assert.equal(next.score, 70)
+  const seen = [...steps, ...next.steps].map(s => s.text)
+  assert.equal(new Set(seen).size, 14)
+})
+
+test('challenges use the same prompts, once per friend', async () => {
+  const mine = await ben('start_dive')
+  await assert.rejects(ana('start_dive', { p_challenge: mine }), /no longer exists/)
+  const a = await play(ben, mine, 'ramen')
+  await assert.rejects(ben('start_dive', { p_challenge: mine }), /your own/)
+  const b = await play(ana, await ana('start_dive', { p_challenge: mine }), 'laksa')
+  assert.deepEqual(b.steps.map(s => s.text), a.steps.map(s => s.text))
+  assert.deepEqual(b.rival, { name: 'Ben', score: 70 })
+  await assert.rejects(ana('start_dive', { p_challenge: mine }), /already took/)
+})
+
+test('Review adds points to the original dive and teaches the game', async () => {
+  const dive = await ben('start_dive', { p_pack: 'geography' })
+  const { pos } = await ben('next_prompt', { p_dive: dive })
+  await ben('submit_answer', { p_dive: dive, p_pos: pos, p_text: 'Mohinga' })
+  await ben('submit_answer', { p_dive: dive, p_pos: pos, p_text: 'asdfgh' })
+  await ben('end_prompt', { p_dive: dive, p_pos: pos })
+  const before = await play(ben, dive, 'ramen')
+  assert.equal(before.score, 60)
+  const [good, bad] = before.steps[0].rejected
+  await ana('send_for_review', { p_rejected: good.id })
+  assert.equal((await service('review_list')).length, 0, "nobody else can send Ben's answers")
+  await ben('send_for_review', { p_rejected: good.id })
+  await ben('send_for_review', { p_rejected: bad.id })
+  assert.equal((await service('review_list')).length, 2)
+  await assert.rejects(service('review_settle', { p_id: good.id, p_label: 'Mohinga' }), /needs a tier/)
+  await service('review_settle', { p_id: good.id, p_label: 'Mohinga', p_tier: 3 })
+  await service('review_settle', { p_id: bad.id })
+  const after = await ben('dive_result', { p_dive: dive })
+  assert.equal(after.score, 140)
+  assert.deepEqual(after.steps[0].rejected.map(r => r.status), ['approved', 'denied'])
+
+  const prompt = before.steps[0].text.replace('Prompt ', '')
+  await load(prompt, 'geography')
+  const { rows } = await db.query('select * from game.match($1, $2)', [prompt, 'mohinga'])
+  assert.equal(rows.length, 1, 'reloading the data keeps reviewed answers')
+})
+
+test('Drift drops an overused answer one tier, only after 20 plays', async () => {
+  const id = (await db.query("select id from game.answers where prompt_id = 'f9' and label = 'Laksa'")).rows[0].id
+  const tier = async () => (await db.query('select game.tier_now($1) t', [id])).rows[0].t
+  await db.query("delete from game.steps where prompt_id = 'f9'")
+  const add = n => db.query(`with d as (insert into game.dives (user_id) select $1 from generate_series(1, $2::int) returning id)
+    insert into game.steps (dive_id, pos, prompt_id, done_at, answer_id) select id, 1, 'f9', now(), $3 from d`, [ANA, n, id])
+  await add(19)
+  assert.equal(await tier(), 4)
+  await add(1)
+  assert.equal(await tier(), 3)
+})
+
+test('guests play, but need to log in for the leaderboard and challenges', async () => {
+  const dive = await guest('start_dive')
+  assert.equal((await play(guest, dive, 'laksa')).score > 0, true)
+  await assert.rejects(guest('leaderboard'), /Log in/)
+  await assert.rejects(guest('set_name', { p_name: 'Eve' }), /Log in/)
+  assert.equal(await ana('challenge_info', { p_dive: dive }), null)
+  await assert.rejects(ana('start_dive', { p_challenge: dive }), /no longer exists/, "a guest's dive is not a challenge")
+  assert.ok(!(await ana('leaderboard')).some(r => r.name === 'Eve'))
+
+  const bens = await ben('start_dive')
+  await play(ben, bens, 'ramen')
+  assert.equal((await guest('challenge_info', { p_dive: bens })).name, 'Ben')
+  assert.equal((await play(guest, await guest('start_dive', { p_challenge: bens }), 'ramen')).rival.name, 'Ben')
+
+  // Logging in keeps the same player, so earlier dives count.
+  const eve = as(EVE)
+  assert.equal((await eve('my_profile')).guest, false)
+  await eve('set_name', { p_name: 'Eve' })
+  assert.equal((await eve('leaderboard')).find(r => r.me).dives, 2)
+  assert.equal((await ana('challenge_info', { p_dive: dive })).name, 'Eve')
+  await db.query('delete from auth.users where id = $1', [EVE])
+})
+
+test('the leaderboard shows best dives', async () => {
+  const board = await ana('leaderboard')
+  assert.deepEqual(board.map(r => [r.name, r.me, r.all, r.week]), [['Ana', true, 700, 700], ['Ben', false, 700, 700]])
+})

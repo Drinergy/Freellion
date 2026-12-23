@@ -1,0 +1,11 @@
+node_modules
+dist
+.env.local
+.local-db
+data/cache
+.DS_Store
+.env
+.env.*
+!.env.example
+.impeccable
+.scratch/freellion/old-dives.json

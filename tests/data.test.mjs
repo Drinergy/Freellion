@@ -1,0 +1,41 @@
+import { readFile } from 'node:fs/promises'
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { openDb } from '../dev/local-db.mjs'
+
+const cases = [
+  ['food-noodles', 'pansit', 'Pancit'], ['food-cheese', 'gouda', 'Gouda'], ['food-cheese', 'mozarella', 'Mozzarella'],
+  ['geo-country', 'usa', 'United States'], ['geo-country', 'phillipines', 'Philippines'], ['geo-country', 'china', 'China'],
+  ['geo-country', 'holland', 'Netherlands'], ['geo-capital', 'washington dc', 'Washington, D.C.'], ['geo-lake', 'superior', 'Lake Superior'],
+  ['geo-mountain', 'everest', 'Mount Everest'], ['geo-river', 'amazon', 'Amazon River'], ['mov-best-picture', 'godfather 2', 'The Godfather Part II'],
+  ['mov-jackson', 'phantom menace', 'Star Wars: Episode I – The Phantom Menace'], ['mov-spielberg', 'et', 'E.T. the Extra-Terrestrial'],
+  ['food-spice', 'cumin', 'Cumin'], ['food-spice', 'paminta', 'Black pepper'],
+  ['sci-language', 'c', 'C'], ['sci-language', 'c++', 'C'], ['sci-element', 'fe', 'Iron'], ['sci-physicist', 'newton', 'Isaac Newton'],
+  ['vid-final-fantasy', 'final fantasy 8', 'Final Fantasy VIII'], ['vid-fighting', 'tekken', 'Tekken'], ['spo-nba-player', 'jordan', 'Michael Jordan'],
+  ['ani-fish', 'bangus', 'Milkfish'], ['ani-whale', 'orca', 'Killer whale'], ['bra-fastfood', 'mcdo', "McDonald's"], ['mus-swift', '22', '22'],
+]
+
+test('the real answers load, and everyday spellings find them', async () => {
+  const db = await openDb({ seed: true })
+  const { rows: thin } = await db.query(`select p.id, count(a.id)::int n from game.prompts p left join game.answers a on a.prompt_id = p.id group by p.id having count(a.id) < 15`)
+  assert.deepEqual(thin, [], 'every prompt has at least 15 answers')
+  assert.equal((await db.query('select count(*)::int n from game.prompts')).rows[0].n, 107)
+  // The mini-game on Home shows real answers, so its Tiers must match.
+  const home = await readFile(new URL('../src/Home.tsx', import.meta.url), 'utf8')
+  const tasters = [...home.matchAll(/label: '([^']+)', tier: (\d)/g)].map(([, label, tier]) => [label, +tier]).sort()
+  const { rows: sharks } = await db.query(`select label, tier from game.answers where prompt_id = 'ani-shark' and label = any($1)`, [tasters.map(t => t[0])])
+  assert.equal(tasters.length, 5)
+  assert.deepEqual(sharks.map(d => [d.label, d.tier]).sort(), tasters)
+  const wrong = []
+  for (const [prompt, typed, want] of cases) {
+    const { rows } = await db.query('select a.label from game.match($1, game.norm($2)) m join game.answers a on a.id = m', [prompt, typed])
+    if (rows.length !== 1 || rows[0].label !== want) wrong.push([prompt, typed, want, rows.map(r => r.label)])
+  }
+  assert.deepEqual(wrong, [])
+})
+
+test('creatures are drawn cleanly and get deeper in order', async () => {
+  const { CREATURES } = await import('../src/creatures.ts')
+  for (const c of CREATURES) assert.equal(new Set(c.art.map(row => row.length)).size, 1, `${c.name} has rows of different lengths`)
+  assert.deepEqual(CREATURES.map(c => c.depth), CREATURES.map(c => c.depth).sort((a, b) => a - b))
+})

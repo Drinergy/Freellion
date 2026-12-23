@@ -1,0 +1,57 @@
+# Freellion
+
+A free game for a group of friends: name something that fits a prompt, and the rarer the answer, the deeper you sink.
+
+## Language
+
+**Dive**:
+One complete run of exactly 7 prompts, ending in a final score.
+_Avoid_: Game, round, session
+
+**Infinite**:
+The mode where a player can start a new Dive whenever they like, with no daily limit, locked Dives or payment.
+_Avoid_: Unlimited, Endless
+
+**Prompt**:
+A request to name one thing in a category, which has many accepted answers. Players see it as a "question".
+_Avoid_: Topic
+
+**Themed Pack**:
+A set of Prompts that share one subject. Every pack is free.
+_Avoid_: Category, premium pack
+
+**Group**:
+Everyone who has logged in. They share one leaderboard.
+_Avoid_: Team, party, room
+
+**Guest**:
+Someone who plays without logging in. A Guest can finish Dives and take a Challenge, but is not on the leaderboard and cannot send a Challenge. Logging in keeps their Dives.
+_Avoid_: Anonymous user, visitor
+
+**Challenge**:
+A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score.
+_Avoid_: Match, versus
+
+**Tier**:
+How rare an accepted answer is for a Prompt, which sets its points: Surface 10, Shoal 25, Twilight 50, Abyss 80, Freellion 100.
+_Avoid_: Level, rank
+
+**Zone**:
+One of the six places a Dive passes through on the way down, set by total depth. A Tier rates one answer; a Zone is where the whole Dive has reached.
+_Avoid_: Level, stage
+
+**Fame**:
+How widely known an answer is outside the Group. It sets the answer's starting Tier.
+_Avoid_: Popularity
+
+**Drift**:
+The move of an answer's Tier, by one step at most, caused by how often the Group gives that answer.
+_Avoid_: Rebalancing, decay
+
+**Pending Answer**:
+A rejected answer that a player sent for Review. It scores nothing unless it is approved.
+_Avoid_: Suggestion, report
+
+**Review**:
+The owner's check of a batch of Pending Answers. Approved ones join the accepted answers and add their points to the original Dive.
+_Avoid_: Moderation, voting
