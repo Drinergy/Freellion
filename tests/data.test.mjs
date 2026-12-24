@@ -21,12 +21,12 @@ test('the real answers load, and everyday spellings find them', async () => {
   const { rows: thin } = await db.query(`select p.id, count(a.id)::int n from game.prompts p left join game.answers a on a.prompt_id = p.id group by p.id having count(a.id) < 15`)
   assert.deepEqual(thin, [], 'every prompt has at least 15 answers')
   assert.equal((await db.query('select count(*)::int n from game.prompts')).rows[0].n, 107)
-  // The mini-game on Home shows real answers, so its Tiers must match.
-  const home = await readFile(new URL('../src/Home.tsx', import.meta.url), 'utf8')
-  const tasters = [...home.matchAll(/label: '([^']+)', tier: (\d)/g)].map(([, label, tier]) => [label, +tier]).sort()
-  const { rows: sharks } = await db.query(`select label, tier from game.answers where prompt_id = 'ani-shark' and label = any($1)`, [tasters.map(t => t[0])])
-  assert.equal(tasters.length, 5)
-  assert.deepEqual(sharks.map(d => [d.label, d.tier]).sort(), tasters)
+  // The points table on the How to play page shows real answers, lowest Tier first.
+  const page = await readFile(new URL('../how-to-play/index.html', import.meta.url), 'utf8')
+  const examples = [...page.matchAll(/<td>\d+<\/td><td>(.+?)<\/td>/g)].map(m => m[1])
+  const { rows: sharks } = await db.query(`select label, tier from game.answers where prompt_id = 'ani-shark' and label = any($1) order by tier`, [examples])
+  assert.deepEqual(sharks, examples.map((label, tier) => ({ label, tier })))
+  assert.equal(examples.length, 5)
   const { rows: [clever] } = await db.query("select tier from game.answers where prompt_id = 'mus-rapper' and label = 'Zohran Mamdani'")
   assert.equal(clever.tier, 3, 'famous for something else is not an everyday answer')
   const wrong = []

@@ -4,13 +4,48 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#06303a" />
-    <meta name="description" content="Family Feud backwards: the answer nobody else thinks of wins. A free trivia game for friends." />
-    <link rel="icon" href="/squid.svg" />
-    <title>Freellion</title>
+    <meta name="description" content="You have 25 seconds to name something like a shark or a country. Answers that few people think of score higher. It’s free and has no ads." />
+    <link rel="canonical" href="https://best-freellion.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Freellion" />
+    <meta property="og:title" content="Freellion, a free trivia game that rewards rare answers" />
+    <meta property="og:description" content="You have 25 seconds to name something like a shark or a country. Answers that few people think of score higher. It’s free and has no ads." />
+    <!-- No og:url here: Facebook would drop ?challenge= from the links friends share. -->
+    <meta property="og:image" content="https://best-freellion.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Freellion. It’s like Family Feud. You dive deeper the rarer your answer. A pixel-art squid holds a lantern under a sunset sea." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" />
+    <title>Freellion, a free trivia game that rewards rare answers</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "Freellion",
+        "url": "https://best-freellion.vercel.app/",
+        "image": "https://best-freellion.vercel.app/og.png",
+        "description": "You have 25 seconds to name something like a shark or a country. Answers that few people think of score higher. It’s free and has no ads.",
+        "genre": "Trivia",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any (web browser)",
+        "gamePlatform": "Web browser",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
     <canvas id="sea" aria-hidden="true"></canvas>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Freellion</h1>
+        <p>Freellion is a free trivia game. You have 25 seconds to name something like a shark or a country, and answers that few people think of score higher.</p>
+        <p>The game needs JavaScript. You can still read <a href="/how-to-play/">how to play</a>.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

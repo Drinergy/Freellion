@@ -5,7 +5,7 @@ import { Home } from './Home'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
-import { Loading } from './sprites'
+import { Loading, Sprite } from './sprites'
 
 // A challenge link has to survive the trip to Google and back.
 const challenged = new URLSearchParams(location.search).get('challenge')
@@ -13,6 +13,9 @@ if (challenged) {
   sessionStorage.setItem('challenge', challenged)
   history.replaceState(null, '', '/')
 }
+
+const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
+const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
 type Screen = { at: 'home' } | { at: 'dive' | 'result'; dive: string }
 
@@ -34,7 +37,7 @@ export function App() {
   useEffect(() => {
     const tap = (e: MouseEvent) => {
       const b = (e.target as Element).closest('button')
-      if (b && !b.closest('.mute, .taster, .dive form')) b.matches('.start, .pack') ? sound.dive() : sound.tap()
+      if (b && !b.closest('.mute, .dive form')) b.matches('.start, .pack') ? sound.dive() : sound.tap()
     }
     addEventListener('click', tap)
     return () => removeEventListener('click', tap)
@@ -61,8 +64,8 @@ export function App() {
 
   return (
     <>
-      <button className="mute" role="switch" aria-checked={!quiet} onClick={() => { setMuted(!quiet); setQuiet(!quiet); sound.tap() }}>
-        Sound <span aria-hidden="true">{quiet ? 'off' : 'on'}</span>
+      <button className="mute" role="switch" aria-label="Sound" title="Sound" aria-checked={!quiet} onClick={() => { setMuted(!quiet); setQuiet(!quiet); sound.tap() }}>
+        <Sprite art={quiet ? SOUND_OFF : SOUND_ON} size={2} />
       </button>
       <main>
         {error && <p className="error" role="alert">{error} {!profile && screen.at !== 'dive' && <button className="link" onClick={refresh}>Try again</button>}</p>}

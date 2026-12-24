@@ -6,6 +6,7 @@
   --notch: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step),
     100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step)));
   color-scheme: dark;
+  overscroll-behavior-y: none; /* on a phone, pulling the page down would reload the game */
 }
 /* Each zone re-dresses the controls: scene.ts sets data-zone. Registered, so the colours fade instead of jumping. */
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #ff9a76; }
@@ -22,10 +23,10 @@
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 *, *::before, *::after { box-sizing: border-box; margin: 0; }
 body { background: var(--panel); color: var(--pale); font: 1.0625rem/1.5 'Atkinson Hyperlegible', system-ui, sans-serif; overflow-wrap: break-word; }
-#sea { position: fixed; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; z-index: -1; }
+#sea { position: fixed; inset: 0; width: 100%; height: 100lvh; image-rendering: pixelated; z-index: -1; }
 
 main {
-  min-height: 100dvh; width: min(100%, 38rem); display: grid; align-content: center;
+  min-height: 100svh; width: min(100%, 38rem); display: grid; align-content: center;
   padding: max(4rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 2.5rem max(1.25rem, env(safe-area-inset-left));
 }
 /* On narrow screens the dive sits at the top, so the squid and the keyboard fit below it. */
@@ -61,9 +62,11 @@ button.link[aria-pressed='true'] { background: var(--accent); color: var(--deep)
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; }
 button.big:focus-visible { outline-color: var(--deep); outline-offset: -7px; }
 button.link[aria-pressed='true']:focus-visible { outline-color: var(--deep); }
-.mute { position: absolute; top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right)); z-index: 1; font-size: 1rem; }
-.mute span { display: inline-block; min-width: 2.2ch; padding: .1rem .35rem; margin-left: .25rem; background: var(--edge); color: var(--pale); }
-.mute[aria-checked='true'] span { background: var(--accent); color: var(--deep); }
+/* The box you see is smaller than the area you can tap. */
+.mute, .mute:hover { background: none; }
+.mute { position: absolute; top: max(.4rem, env(safe-area-inset-top)); right: max(.4rem, env(safe-area-inset-right)); z-index: 1; width: 2.75rem; padding: 0; display: grid; place-items: center; clip-path: none; }
+.mute .sprite { --step: 3px; box-sizing: content-box; padding: .4rem .3rem; background: var(--face); clip-path: var(--notch); }
+.mute:hover .sprite { background: color-mix(in oklab, var(--face), var(--edge) 45%); }
 
 .stack { display: grid; gap: 1rem; width: min(100%, 22rem); }
 label { display: grid; gap: .35rem; font-weight: 700; }
@@ -142,8 +145,8 @@ input::placeholder { color: var(--soft); opacity: .8; }
 .google:focus-visible { outline-color: var(--deep); }
 
 /* Home: starts just under the waterline and sinks as you scroll */
-main:has(.home) { align-content: start; padding-top: 19dvh; }
-.home { display: grid; gap: 3.5rem; }
+main:has(.home) { align-content: start; padding-top: 19svh; }
+.home { display: grid; gap: 2.5rem; }
 .logo { display: flex; font-size: clamp(3.5rem, 17vw, 7.5rem); line-height: .9; padding-bottom: .5em; }
 /* One sunlit colour, with the sunset on the underside of each letter */
 .logo span { color: #fff3c9; text-shadow: 0 .07em 0 #e2583a; translate: 0 calc(var(--i) * .06em); }
@@ -156,12 +159,8 @@ main:has(.home) { align-content: start; padding-top: 19dvh; }
 @keyframes sink { from { translate: 0 -.35em; } }
 .start { font-size: 1.625rem; padding: 1.1rem 1.75rem; }
 
-.taster strong { color: var(--tier); }
-.taster .tried { background: var(--tier); color: var(--deep); }
-
-.packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; width: 100%; }
-.pack { --tile: var(--teal); display: grid; justify-items: start; align-content: space-between; gap: .9rem; min-height: 7.5rem; padding: 1.1rem; background: var(--tile); color: var(--deep); font-size: 1.5rem; text-align: left; }
-.pack:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; width: 100%; }
+.pack { --tile: var(--teal); display: grid; justify-items: start; align-content: space-between; gap: .5rem; padding: .7rem; background: var(--tile); color: var(--deep); font-size: clamp(.9375rem, 4vw, 1.25rem); text-align: left; }
 .pack:hover { background: color-mix(in oklab, var(--tile), white 25%); }
 .pack:focus-visible { outline-color: var(--deep); outline-offset: -7px; }
 .food { --tile: #ffd685; } .geography { --tile: #86c5f7; } .movies { --tile: #ff9a9a; }
@@ -169,8 +168,8 @@ main:has(.home) { align-content: start; padding-top: 19dvh; }
 
 /* Each friend's squid hangs from the surface on a rope as long as their best dive */
 .ropes { list-style: none; padding: 0; display: flex; gap: .5rem; overflow-x: auto; width: 100%; border-top: 4px solid var(--line); }
-.ropes li { flex: 0 0 6.5rem; display: grid; justify-items: center; align-content: start; text-align: center; padding-top: calc(var(--depth) * 14rem + .75rem);
-  background: linear-gradient(var(--edge), var(--edge)) top / 3px calc(var(--depth) * 14rem + 1rem) no-repeat; }
+.ropes li { flex: 0 0 6.5rem; display: grid; justify-items: center; align-content: start; text-align: center; padding-top: calc(var(--depth) * 9rem + .75rem);
+  background: linear-gradient(var(--edge), var(--edge)) top / 3px calc(var(--depth) * 9rem + 1rem) no-repeat; }
 .ropes li:first-child { flex-basis: 9rem; }
 .ropes li b, .ropes .where { color: var(--accent); }
 .ropes .where { font: 600 .9375rem/1.1 var(--pixel); }
@@ -196,7 +195,7 @@ a:focus-visible { outline-offset: 3px; }
 .page main { align-content: start; gap: 1rem; width: min(100%, 44rem); margin-inline: auto; padding-top: max(1.5rem, env(safe-area-inset-top)); }
 .page h1 { font-size: clamp(2.25rem, 8vw, 3.5rem); }
 .page h2 { margin-top: 1.25rem; }
-.page ul { display: grid; gap: .5rem; padding-left: 1.25rem; }
+.page :is(ul, ol) { display: grid; gap: .5rem; padding-left: 1.25rem; }
 .back { gap: .75rem; justify-self: start; font: 600 1.5rem/1 var(--pixel); text-decoration: none; }
 
 /* A panel with a pixel edge. The player's squid hangs in it from the same rope as on the leaderboard. */
@@ -214,3 +213,5 @@ dialog .big { margin-top: .5rem; }
 button:disabled { opacity: .6; cursor: default; }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: drop .35s steps(7); } }
 @keyframes drop { from { translate: 0 -3rem; opacity: 0; } }
+.page table { border-collapse: collapse; width: 100%; text-align: left; }
+.page :is(th, td) { padding: .5rem .75rem .5rem 0; border-bottom: 2px solid var(--edge); }

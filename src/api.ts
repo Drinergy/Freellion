@@ -5,7 +5,7 @@ const known = /error_code=identity_already_exists/.test(location.search + locati
 const url = import.meta.env.VITE_SUPABASE_URL
 export const supabase = url ? createClient(url, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) : null
 
-export type Pack = { slug: string; name: string; prompts: number }
+export type Pack = { slug: string; name: string }
 export type Profile = { guest: boolean; name: string | null; packs: Pack[] }
 export type Prompt = { pos: number; seconds: number; text: string; pack: string; score: number }
 export type Verdict =

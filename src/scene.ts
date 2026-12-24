@@ -50,31 +50,37 @@ export function startScene(canvas: HTMLCanvasElement) {
   const dark = document.createElement('canvas')
   const dg = dark.getContext('2d')!
   const still = matchMedia('(prefers-reduced-motion: reduce)')
-  let W = 0, H = 0, depth = 0, light = 1, last = 0, under = 0
+  let W = 0, H = 0, V = 0, depth = 0, light = 1, last = 0, under = 0
   let mx = 0, my = 0, ox = 0, oy = 0 // where the mouse pulls the squid, and how far it has gone
   let ink: { x: number; y: number; vx: number; vy: number; age: number }[] = []
 
+  // A phone's address bar slides in and out as you pull the page. The canvas (H) is as tall as the screen without the bar,
+  // and things are placed by the part that is always visible (V), so neither changes while it slides.
   const resize = () => {
     const px = innerWidth < 700 ? 3 : 4
-    W = dark.width = canvas.width = Math.ceil(innerWidth / px)
-    H = dark.height = canvas.height = Math.ceil(innerHeight / px)
+    const w = Math.ceil(innerWidth / px), h = Math.ceil(canvas.clientHeight / px)
+    V = Math.ceil(document.documentElement.clientHeight / px)
+    if (w === W && h === H) return
+    W = dark.width = canvas.width = w
+    H = dark.height = canvas.height = h
+    last = 0 // setting a size wipes the canvas, so draw again in this same frame
   }
   addEventListener('resize', resize)
   resize()
 
   // Where the squid belongs. On a phone's Home it waits beside the title, clear of the buttons.
-  const home = () => innerWidth >= 900 ? [W * 0.74, H * 0.5] : target.playful ? [W * 0.82, H * 0.35] : [W * 0.5, H * 0.8]
+  const home = () => innerWidth >= 900 ? [W * 0.74, V * 0.5] : target.playful ? [W * 0.82, V * 0.35] : [W * 0.5, V * 0.8]
   let hx = -1, hy = 0
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return
     const [x, y] = home()
     mx = Math.max(-22, Math.min(22, (e.clientX / innerWidth * W - x) * 0.25))
-    my = Math.max(-16, Math.min(16, (e.clientY / innerHeight * H - y) * 0.25))
+    my = Math.max(-16, Math.min(16, (e.clientY / canvas.clientHeight * H - y) * 0.25))
   })
   addEventListener('pointerdown', e => {
     if (!target.playful || (e.target as Element).closest('button, a, input')) return
     const [x, y] = home()
-    if (Math.hypot(e.clientX / innerWidth * W - x - ox, e.clientY / innerHeight * H - y - oy) > 18) return
+    if (Math.hypot(e.clientX / innerWidth * W - x - ox, e.clientY / canvas.clientHeight * H - y - oy) > 18) return
     sound.ink()
     if (still.matches) return
     for (let i = 0; i < 26; i++) ink.push({ x: x + ox, y: y + oy + 6, vx: (Math.random() - 0.5) * 34, vy: 6 + Math.random() * 22, age: Math.random() * 0.4 })
@@ -116,7 +122,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     ox += (mx * pull - ox) * Math.min(1, dt * 2.5)
     oy += (my * pull - oy) * Math.min(1, dt * 2.5)
     const qx = sx + Math.round(ox), qy = sy + Math.round(oy) // the squid itself; the sea stays put
-    const line = Math.round(H * (wide ? 0.17 : 0.14)) // where the waterline sits before a dive, clear of the text
+    const line = Math.round(V * (wide ? 0.17 : 0.14)) // where the waterline sits before a dive, clear of the text
     const top = Math.round(depth + under) - line // world row at the top of the screen; the sea starts at 0
     const at = sy - line + under // zones, creatures and the floor arrive when the squid does, not the top of the screen
     const row = (metres: number) => Math.round(metres + at - top)

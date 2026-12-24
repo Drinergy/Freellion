@@ -1,6 +1,6 @@
 # Freellion
 
-A free game for a group of friends: name something that fits a prompt, and the rarer the answer, the deeper you sink.
+A free trivia game. It’s like Family Feud. You dive deeper the rarer your answer.
 
 ## Language
 
