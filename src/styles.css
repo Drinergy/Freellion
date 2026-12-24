@@ -177,3 +177,24 @@ main:has(.home) { align-content: start; padding-top: 19dvh; }
 .ropes .who { max-width: 100%; margin-top: .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ropes b { font-size: 1.25rem; line-height: 1.2; }
 .boardhead [role='group'] { display: flex; gap: .4rem; }
+
+/* A lantern comes down on a rope. It waits a moment, so a fast load shows nothing. */
+.loading { position: fixed; inset: 0 0 auto; display: grid; justify-items: center; gap: 1.25rem; font: 600 1.25rem/1.2 var(--pixel); animation: appear .3s step-end backwards; }
+.line { display: grid; justify-items: center; }
+.line::before { content: ''; width: 4px; height: 38dvh; background: var(--edge); }
+@keyframes appear { from { visibility: hidden; } }
+@media (prefers-reduced-motion: no-preference) {
+  .line { animation: lower 1.2s .3s steps(14) backwards, bob 1.6s 1.5s steps(4) infinite alternate; }
+}
+@keyframes lower { from { translate: 0 -100%; } }
+@keyframes bob { to { translate: 0 -16px; } }
+
+a { color: var(--accent); text-underline-offset: .2em; }
+a:focus-visible { outline-offset: 3px; }
+.legal { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.legal a, .back { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.page main { align-content: start; gap: 1rem; width: min(100%, 44rem); margin-inline: auto; padding-top: max(1.5rem, env(safe-area-inset-top)); }
+.page h1 { font-size: clamp(2.25rem, 8vw, 3.5rem); }
+.page h2 { margin-top: 1.25rem; }
+.page ul { display: grid; gap: .5rem; padding-left: 1.25rem; }
+.back { gap: .75rem; justify-self: start; font: 600 1.5rem/1 var(--pixel); text-decoration: none; }

@@ -20,6 +20,7 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
+  const [error, setError] = useState('')
   useEffect(() => { if (id) api.challenge(id).then(setChallenge, () => {}) }, [id])
   // Scrolling down Home is a dive too.
   useEffect(() => {
@@ -29,6 +30,10 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
     addEventListener('scroll', dip, { passive: true })
     return () => { removeEventListener('scroll', dip); scene.play(false) }
   }, [])
+  const remove = async () => {
+    if (!confirm('Delete your account? Your name, dives and answers will be gone for good.')) return
+    try { await api.deleteAccount(); await logOut() } catch (e) { setError((e as Error).message) }
+  }
   const total = profile.packs.reduce((n, p) => n + p.prompts, 0)
   return (
     <div className="home">
@@ -65,10 +70,13 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
             <div className="row">
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s Family Feud backwards: the answer nobody else thinks of wins.', location.origin))}>Invite friends</button>
               <button className="link" onClick={logOut}>Log out</button>
+              <button className="link" onClick={remove}>Delete my account</button>
             </div>
             <p className="note" role="status">{invite}</p>
+            {error && <p className="error" role="alert">{error}</p>}
           </section>
         </>}
+      <footer className="legal"><a href="/privacy/">Privacy Policy</a> <a href="/terms/">Terms of Service</a></footer>
     </div>
   )
 }

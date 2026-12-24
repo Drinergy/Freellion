@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { build as buildSite } from 'vite'
 import { openDb } from '../dev/local-db.mjs'
 
 // Runs the real script in a copy of the project, with a made-up internet and no waiting between retries.
@@ -44,4 +45,9 @@ test('a hostile Wikidata name stays plain text', async () => {
   assert.ok((await db.query("select to_regclass('game.rejected') t")).rows[0].t)
   assert.ok((await db.query('select 1 from game.answers where lower(label) = lower($1)', [evil])).rows.length > 0)
   await db.close()
+})
+
+test('the site includes the privacy and terms pages', async () => {
+  await buildSite({ logLevel: 'silent', build: { outDir: join(dir, 'site'), emptyOutDir: true } })
+  for (const page of ['', 'privacy/', 'terms/']) await access(join(dir, 'site', page, 'index.html'))
 })

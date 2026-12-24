@@ -3,7 +3,7 @@ import { api, TIERS, type Prompt, type Verdict } from './api'
 import { metBy } from './creatures'
 import { scene } from './scene'
 import { sound } from './sound'
-import { Sprite } from './sprites'
+import { Loading, Sprite } from './sprites'
 import { FLOOR, zoneAt, zoneEnd, ZONES } from './zones'
 
 type Reveal = { label: string; typed: string; tier: number; points: number; entered?: string; met?: ReturnType<typeof metBy>[number] } | 'timeout'
@@ -97,6 +97,7 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     } catch (err) { setError((err as Error).message) } finally { busy.current = false }
   }
 
+  if (!prompt && !error) return <Loading><button className="link" onClick={onLeave}>Leave dive</button></Loading>
   const zone = zoneAt(score * 10)
   return (
     <section className="dive">

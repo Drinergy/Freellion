@@ -1,4 +1,4 @@
-import { COLORS } from './art'
+import { COLORS, LANTERN } from './art'
 
 // One letter per pixel, colours from art.ts, dots are empty.
 export const PACK_ART: Record<string, string[]> = {
@@ -48,3 +48,11 @@ export function Sprite({ art, size = 4 }: { art: string[]; size?: number }) {
     </svg>
   )
 }
+
+export const Loading = ({ children }: { children?: React.ReactNode }) => (
+  <div className="loading" role="status">
+    <div className="line"><Sprite art={LANTERN} size={8} /></div>
+    <p>Lowering the lantern…</p>
+    {children}
+  </div>
+)

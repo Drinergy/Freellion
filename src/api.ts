@@ -90,4 +90,5 @@ export const api = {
   sendForReview: (p_rejected: number) => call<void>('send_for_review', { p_rejected }),
   challenge: (p_dive: string) => call<Challenge | null>('challenge_info', { p_dive }),
   leaderboard: () => call<Row[]>('leaderboard'),
+  deleteAccount: () => call<void>('delete_account'),
 }

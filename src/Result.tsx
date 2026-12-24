@@ -4,7 +4,7 @@ import { LogIn } from './App'
 import { CREATURES, metBy } from './creatures'
 import { scene } from './scene'
 import { share } from './share'
-import { Sprite } from './sprites'
+import { Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
 const STATUS = { pending: 'Sent for review', approved: 'Approved', denied: 'Not accepted' }
@@ -20,7 +20,7 @@ export function Result({ dive, guest, onAgain, onHome }: { dive: string; guest: 
   const send = async (id: number) => {
     try { await api.sendForReview(id); setData(await api.result(dive)) } catch (e) { setError((e as Error).message) }
   }
-  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onHome}>Go home</button></p> : <p>Loading…</p>
+  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onHome}>Go home</button></p> : <Loading />
   const { score, rival, steps } = data
   return (
     <section>

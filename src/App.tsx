@@ -5,6 +5,7 @@ import { Home } from './Home'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
+import { Loading } from './sprites'
 
 // A challenge link has to survive the trip to Google and back.
 const challenged = new URLSearchParams(location.search).get('challenge')
@@ -66,7 +67,7 @@ export function App() {
       <main>
         {error && <p className="error" role="alert">{error} {!profile && screen.at !== 'dive' && <button className="link" onClick={refresh}>Try again</button>}</p>}
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
-          : !profile ? !error && <p>Loading…</p>
+          : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onHome={home} />
           : <Home profile={profile} onStart={start} />}
@@ -86,6 +87,7 @@ export function LogIn({ why }: { why: string }) {
             <button onClick={() => logInLocally(false)}>Log in as a new player</button>
             <button onClick={() => logInLocally(true)}>Log in as test player 1</button>
           </div>}
+      <p className="note">By logging in, you agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
       {!supabase && <p className="note">Local test mode. These stand in for Google.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>

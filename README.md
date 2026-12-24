@@ -62,6 +62,7 @@ Open http://localhost:5173.
 2. **Google sign-in**: in Google Cloud, create an OAuth client of type "Web application". Its redirect address is shown in Supabase under Authentication, Providers, Google. Paste the client ID and secret there. In the same Authentication settings, turn on anonymous sign-ins (guests need it) and manual linking (it keeps a guest's dives when they log in).
 3. **Vercel**: import this repository. Vercel recognises Vite, so keep its build settings. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables.
 4. In Supabase, under Authentication, URL Configuration, set the Site URL to your Vercel address.
+5. Change the name and the contact link in `privacy/index.html` and `terms/index.html` to your own.
 
 Anyone with the address can play as a guest. Anyone who logs in appears on the leaderboard.
 

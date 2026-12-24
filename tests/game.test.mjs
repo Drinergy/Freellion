@@ -224,3 +224,15 @@ test('the leaderboard shows best dives', async () => {
   const board = await ana('leaderboard')
   assert.deepEqual(board.map(r => [r.name, r.me, r.all, r.week]), [['Ana', true, 700, 700], ['Ben', false, 700, 700]])
 })
+
+test('a player can delete their own account, and nobody else’s', async () => {
+  const wrong = await ben('start_dive', { p_pack: 'food' })
+  await ben('next_prompt', { p_dive: wrong })
+  await ben('submit_answer', { p_dive: wrong, p_pos: 1, p_text: 'Zzzzzz' })
+  await assert.rejects(rpc(db, 'anon', null, 'delete_account'), /permission denied/)
+  await ben('delete_account')
+  assert.deepEqual((await ana('leaderboard')).map(r => r.name), ['Ana'])
+  for (const table of ['game.dives where user_id', 'auth.users where id'])
+    assert.equal((await db.query(`select 1 from ${table} = $1`, [BEN])).rows.length, 0, table)
+  assert.equal((await db.query('select 1 from game.rejected where dive_id = $1', [wrong])).rows.length, 0)
+})
