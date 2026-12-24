@@ -21,6 +21,13 @@ test('the real answers load, and everyday spellings find them', async () => {
   const { rows: thin } = await db.query(`select p.id, count(a.id)::int n from game.prompts p left join game.answers a on a.prompt_id = p.id group by p.id having count(a.id) < 15`)
   assert.deepEqual(thin, [], 'every prompt has at least 15 answers')
   assert.equal((await db.query('select count(*)::int n from game.prompts')).rows[0].n, 107)
+  const { rows: sets } = await db.query('select look_alike, array_agg(id order by id) ids from game.prompts where look_alike is not null group by 1 order by 1')
+  assert.deepEqual(sets.map(s => [s.look_alike, s.ids.join(' ')]), [
+    ['city', 'geo-japan'],
+    ['film-person', 'mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-scorsese mov-spielberg mov-tarantino'],
+    ['game-series', 'vid-final-fantasy vid-mario vid-zelda'],
+    ['song', 'mus-beatles mus-jackson mus-mars mus-queen mus-swift'],
+  ])
   // The points table on the How to play page shows real answers, lowest Tier first.
   const page = await readFile(new URL('../how-to-play/index.html', import.meta.url), 'utf8')
   const examples = [...page.matchAll(/<td>\d+<\/td><td>(.+?)<\/td>/g)].map(m => m[1])

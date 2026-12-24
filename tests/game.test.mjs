@@ -264,3 +264,58 @@ test('a player can delete their own account, and nobody else’s', async () => {
     assert.equal((await db.query(`select 1 from ${table} = $1`, [BEN])).rows.length, 0, table)
   assert.equal((await db.query('select 1 from game.rejected where dive_id = $1', [wrong])).rows.length, 0)
 })
+
+test('look-alike prompts stay apart, and nothing repeats before all are seen', async t => {
+  const db = await openDb()
+  t.after(() => db.close())
+  const sets = new Map()
+  const fill = async (pack, like, n) => {
+    for (let i = 0; i < n; i++) {
+      const text = `${pack} ${like} ${i}`
+      sets.set(text, like)
+      await db.query('select game.load_prompt($1)', [JSON.stringify({ id: text, pack, text, like, answers })])
+    }
+  }
+  let players = 0
+  const newPlayer = () => {
+    const id = `00000000-0000-0000-0000-${String(++players).padStart(12, '0')}`
+    return (fn, args) => rpc(db, 'authenticated', id, fn, args, true)
+  }
+  // Plays one Dive and gives its Prompts in order. Two of one set may touch only when more than 4 of the 7 are from it.
+  const dive = async (who, pack) => {
+    const texts = (await play(who, await who('start_dive', pack && { p_pack: pack }), 'ramen')).steps.map(s => s.text)
+    const likes = texts.map(x => sets.get(x))
+    const most = Math.max(...likes.map(l => l ? likes.filter(x => x === l).length : 0))
+    if (most <= 4) assert.ok(!likes.some((l, i) => l && l === likes[i + 1]), `these touch: ${texts}`)
+    return texts
+  }
+
+  // The most a pack may have about one person: 17 of 30.
+  await fill('food', 'song', 17)
+  await fill('food', undefined, 13)
+  for (let i = 0; i < 10; i++) {
+    const who = newPlayer(), seen = []
+    for (let d = 0; d < 4; d++) {
+      const texts = await dive(who, 'food'), songs = texts.filter(x => sets.get(x)).length
+      assert.ok(songs >= 3 && songs <= 5, `${songs} songs in dive ${d + 1}`)
+      if (d === 0) assert.ok(songs <= 4, 'a first dive can always keep them apart')
+      seen.push(...texts)
+    }
+    assert.equal(new Set(seen).size, 28)
+    seen.push(...await dive(who, 'food'))
+    assert.equal(new Set(seen).size, 30, 'the last two come before any repeat')
+  }
+
+  // A pack that is one set still gives 7.
+  await fill('movies', 'film-person', 8)
+  assert.equal(new Set(await dive(newPlayer(), 'movies')).size, 7)
+
+  // 42 Prompts in Infinite are 6 Dives without a repeat.
+  await fill('geography', 'city', 2)
+  await fill('geography', 'continent', 2)
+  for (let i = 0; i < 5; i++) {
+    const who = newPlayer(), seen = []
+    for (let d = 0; d < 6; d++) seen.push(...await dive(who))
+    assert.equal(new Set(seen).size, 42)
+  }
+})

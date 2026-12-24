@@ -8,6 +8,7 @@ import { third } from './third-prompts.mjs'
 // `skip`: a pattern for labels that do not belong. `titles`: name answers by their English Wikipedia page, which is tidier than Wikidata.
 // `rename`: a better name for the label. `most`: how many to fetch, 400 if not given. `deep`: rank where Freellion starts, about 120 if not given.
 // Without `where`, a Prompt has only its `add` answers.
+// `like`: the set of Look-alike Prompts it belongs to: song, film-person, city, continent, food-country or game-series. Most have none.
 // `add`: answers Wikidata misses or ranks badly, as [label, Tier 0-4, ...aliases].
 
 export const packs = [
@@ -45,18 +46,18 @@ export const prompts = [
   { id: 'geo-lake', text: 'Name a lake', where: is('Q23397'), min: 20, strip: /^(lake|loch|lago)\s+|\s+lake$/i },
   { id: 'geo-desert', text: 'Name a desert', where: is('Q8514'), min: 4, strip: /\s+desert$/i },
   { id: 'geo-volcano', text: 'Name a volcano', where: deep('Q8072'), min: 12, strip: /^(mount|mt\.?)\s+|\s+volcano$/i },
-  { id: 'geo-japan', text: 'Name a city in Japan', where: '?i wdt:P31/wdt:P279* wd:Q494721.', min: 10, rename: 'strip', strip: /-shi$/i },
+  { id: 'geo-japan', text: 'Name a city in Japan', like: 'city', where: '?i wdt:P31/wdt:P279* wd:Q494721.', min: 10, rename: 'strip', strip: /-shi$/i },
   { id: 'geo-sea', text: 'Name a sea (not an ocean)', where: is('Q165'), min: 10, strip: /\s+sea$|^sea of\s+/i, drop: ['Indian Ocean', 'North Atlantic Ocean', 'English Channel'] },
   { id: 'geo-island', text: 'Name an island', where: is('Q23442'), min: 25, strip: /\s+islands?$|^isle of\s+/i },
 
-  { id: 'mov-spielberg', text: 'Name a movie directed by Steven Spielberg', where: by('Q8877'), min: 5 },
-  { id: 'mov-nolan', text: 'Name a movie directed by Christopher Nolan', where: by('Q25191'), min: 5 },
-  { id: 'mov-tarantino', text: 'Name a movie directed by Quentin Tarantino', where: by('Q3772'), min: 5 },
-  { id: 'mov-scorsese', text: 'Name a movie directed by Martin Scorsese', where: by('Q41148'), min: 5 },
-  { id: 'mov-hitchcock', text: 'Name a movie directed by Alfred Hitchcock', where: by('Q7374'), min: 5 },
-  { id: 'mov-hanks', text: 'Name a movie with Tom Hanks', where: starring('Q2263'), min: 5 },
-  { id: 'mov-dicaprio', text: 'Name a movie with Leonardo DiCaprio', where: starring('Q38111'), min: 5 },
-  { id: 'mov-jackson', text: 'Name a movie with Samuel L. Jackson', where: starring('Q172678'), min: 5 },
+  { id: 'mov-spielberg', text: 'Name a movie directed by Steven Spielberg', like: 'film-person', where: by('Q8877'), min: 5 },
+  { id: 'mov-nolan', text: 'Name a movie directed by Christopher Nolan', like: 'film-person', where: by('Q25191'), min: 5 },
+  { id: 'mov-tarantino', text: 'Name a movie directed by Quentin Tarantino', like: 'film-person', where: by('Q3772'), min: 5 },
+  { id: 'mov-scorsese', text: 'Name a movie directed by Martin Scorsese', like: 'film-person', where: by('Q41148'), min: 5 },
+  { id: 'mov-hitchcock', text: 'Name a movie directed by Alfred Hitchcock', like: 'film-person', where: by('Q7374'), min: 5 },
+  { id: 'mov-hanks', text: 'Name a movie with Tom Hanks', like: 'film-person', where: starring('Q2263'), min: 5 },
+  { id: 'mov-dicaprio', text: 'Name a movie with Leonardo DiCaprio', like: 'film-person', where: starring('Q38111'), min: 5 },
+  { id: 'mov-jackson', text: 'Name a movie with Samuel L. Jackson', like: 'film-person', where: starring('Q172678'), min: 5 },
   { id: 'mov-pixar', text: 'Name a Pixar movie', where: `?i wdt:P272 wd:Q127552. ${film}`, min: 8, drop: ['Planes'] },
   { id: 'mov-ghibli', text: 'Name a Studio Ghibli movie', where: `?i wdt:P272 wd:Q182950. ${film}`, min: 5 },
   { id: 'mov-best-picture', text: 'Name a Best Picture winner at the Oscars', where: `?i wdt:P166 wd:Q102427. ${film}`, min: 20 },
