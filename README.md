@@ -6,7 +6,7 @@ Freellion is a free trivia game you play in the browser. It’s like Family Feud
 
 **Play it at [best-freellion.vercel.app](https://best-freellion.vercel.app).**
 
-There are 107 questions in 9 packs, and you can play without an account. Log in with Google to join the leaderboard and challenge friends. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
+There are 270 questions in 9 packs, and you can play without an account. Log in with Google to join the leaderboard and challenge friends. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
 
 Freellion was inspired by [krillion.io](https://krillion.io) and is not connected to it. The code, art and questions are our own.
 
@@ -41,7 +41,7 @@ Open http://localhost:5173.
 - [Wikidata](https://www.wikidata.org) (CC0): the answers, and how many wikis cover each one.
 - [Wikimedia pageview files](https://dumps.wikimedia.org/other/pageviews/) and [reads by country](https://analytics.wikimedia.org/published/datasets/country_project_page/) (CC0): what people read worldwide and in the Philippines. `node scripts/build-views.mjs` refreshes them; it reads about 700 MB and keeps under 1 MB.
 - Banks & Connell, [Category Production Norms for 117 Concrete and Abstract Categories](https://osf.io/jgcu6/) (CC BY 4.0), and [ProtoQA](https://github.com/iesl/protoqa-data) (CC BY 4.0): what surveyed people really answered, reduced to three levels in `data/surveys.json`.
-- Set by hand in `data/prompts.mjs` and `data/more-prompts.mjs`: answers the data misses.
+- Set by hand in `data/prompts.mjs`, `data/more-prompts.mjs` and `data/third-prompts.mjs`: answers the data misses.
 
 ## Put it online
 
@@ -61,6 +61,8 @@ Anyone with the address can play as a guest. Anyone who logs in appears on the l
 The free Supabase plan pauses a project after about a week with little activity. Restart it from the Supabase dashboard.
 
 To update a game that is already online, run the same command with only the migration files added since, then `supabase/seed.sql`. Reviewed answers are kept.
+
+To update it from the Supabase SQL editor instead, `node scripts/live-sql.mjs <live branch> <folder> <first number>` makes numbered files to paste in order. They add the new questions and leave the ones already online as they are, apart from their wording. The last file checks that everything arrived.
 
 ## Review missing answers
 

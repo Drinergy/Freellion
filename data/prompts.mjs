@@ -1,6 +1,6 @@
 import { all, by, deep, film, is, kind, starring } from './query.mjs'
 import { more } from './more-prompts.mjs'
-import { third, unfinished } from './third-prompts.mjs'
+import { third } from './third-prompts.mjs'
 
 // One entry per Prompt. `where` is SPARQL that binds ?i to each accepted answer on Wikidata.
 // `min`: fewest wiki pages an answer needs. `drop`: labels that are wrong or too vague.
@@ -66,6 +66,5 @@ export const prompts = [
   { id: 'mov-best-picture', text: 'Name a Best Picture winner at the Oscars', where: `?i wdt:P166 wd:Q102427. ${film}`, min: 20 },
   { id: 'mov-marvel', text: 'Name a Marvel Cinematic Universe movie', where: `?i wdt:P179|wdt:P8345|wdt:P1434 wd:Q642878. ${film}`, min: 10 },
 
-  // `node scripts/build-data.mjs --drafts` takes the unfinished packs too.
-  ...[...more, ...third.filter(p => process.argv.includes('--drafts') || !unfinished.includes(p.id.split('-')[0]))].map(p => ({ titles: true, ...p })),
+  ...[...more, ...third].map(p => ({ titles: true, ...p })),
 ]
