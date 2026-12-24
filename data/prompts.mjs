@@ -8,7 +8,7 @@ import { third } from './third-prompts.mjs'
 // `skip`: a pattern for labels that do not belong. `titles`: name answers by their English Wikipedia page, which is tidier than Wikidata.
 // `rename`: a better name for the label. `most`: how many to fetch, 400 if not given. `deep`: rank where Freellion starts, about 120 if not given.
 // `floor`: lowest Tier a fetched answer can get, so only `add` sets the everyday ones. For subjects where wiki coverage says little.
-// `series`: fetched labels that match, such as "Luna 19", are Twilight, because a number is easy to guess.
+// `numbered`: fetched labels that match, such as "Luna 19" or "F1 2012", are Twilight, because a number is easy to guess.
 // `plural`: also accept each answer with an s, for things people name in the plural.
 // Without `where`, a Prompt has only its `add` answers.
 // `like`: the set of Look-alike Prompts it belongs to: song, film-person, city, continent, food-country or game-series. Most have none.
