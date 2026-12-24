@@ -2,7 +2,8 @@ import { ANGLER, BLUE_WHALE, PINK, SQUID } from './art.ts'
 
 // Who lives where. The deeper a creature is, the fewer dives ever reach it.
 // Kept in order of depth. Letters are the colours in art.ts.
-export const CREATURES: { name: string; depth: number; art: string[] }[] = [
+export type Creature = { name: string; depth: number; art: string[] }
+export const CREATURES: Creature[] = [
   { name: 'a sea turtle', depth: 100, art: [
     '......uuuu......', '....uuttttuu....', '...utttuutttu...', '..uttuttttuttu.w', '..utttuuuutttuww', '.wuuuuuuuuuuuwkw', 'ww.wwww..wwww.ww', '.w..ww....ww....'] },
   { name: 'a seahorse', depth: 300, art: [
@@ -24,4 +25,7 @@ export const CREATURES: { name: string; depth: number; art: string[] }[] = [
     '..e..e..........................', '...ee.eeeeeeeeeeeeeeeeeeeeee....', '..wwwwwwwwwwwwwwwwwwwwwwwwwwwee.', '.wkwwtwwwtwwwtwwwtwwwtwwwtwwwwwe', 'wwwwwwwwwwwwwwwwwwwwwwwwwwwww...', '...e............................', '....e...........................'] },
   { name: 'the Freellion', depth: 5500, art: SQUID.map(row => row.replace(/[ab]/g, c => (c === 'a' ? 'y' : 'o'))) },
 ]
+// Who you can play as: the squid from the start, the others once you have been as deep as they live.
+export const CHARACTERS: Creature[] = [{ name: 'the squid', depth: 0, art: SQUID }, ...CREATURES]
+export const characterOf = (name: string | null | undefined) => CHARACTERS.find(c => c.name === name) ?? CHARACTERS[0]
 export const metBy = (metres: number) => CREATURES.filter(c => c.depth <= metres)

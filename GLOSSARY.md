@@ -40,6 +40,10 @@ _Avoid_: Level, rank
 One of the six places a Dive passes through on the way down, set by total depth. A Tier rates one answer; a Zone is where the whole Dive has reached.
 _Avoid_: Level, stage
 
+**Character**:
+Who carries your lantern and hangs on the leaderboard for you. Everyone starts as the squid. A creature becomes a Character once one of your Dives reaches the depth where it lives.
+_Avoid_: Skin, avatar
+
 **Fame**:
 How widely known an answer is outside the Group. It sets the answer's starting Tier.
 _Avoid_: Popularity

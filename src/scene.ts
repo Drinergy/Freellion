@@ -1,5 +1,5 @@
 import { ANGLER, BLUE_WHALE, BOAT, COLORS, FISH, GOLDFISH, GOLD_ANGLER, JELLY, LANTERN, PINK, SQUID, WRECK } from './art'
-import { CREATURES } from './creatures'
+import { characterOf, CREATURES, type Creature } from './creatures'
 import { sound } from './sound'
 import { FLOOR, zoneAt, zoneEnd, ZONES } from './zones'
 
@@ -30,6 +30,7 @@ const WATER = ZONES.flatMap((z, i) => Array.from({ length: STEPS }, (_, k) => ({
 const noise = (n: number) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }
 
 let meter: HTMLElement | null = null
+let hero = characterOf(localStorage.getItem('character')) // the database has the real choice; this copy avoids a flash of squid
 const target = { depth: 0, light: 1, playful: false }
 export const scene = {
   sink(metres: number) {
@@ -41,6 +42,8 @@ export const scene = {
   light: (share: number) => { target.light = share },
   // On Home the squid swims toward the mouse and squirts ink when poked.
   play: (on: boolean) => { target.playful = on },
+  character: () => hero,
+  setCharacter(c: Creature) { hero = c; localStorage.setItem('character', c.name) },
   // Shows the depth in this element as the squid sinks.
   meter: (el: HTMLElement | null) => { meter = el },
 }
@@ -236,7 +239,9 @@ export function startScene(canvas: HTMLCanvasElement) {
     // Darkness, with holes where the lantern reaches
     const into = (depth - ZONES[zone].from) / (zoneEnd(zone) - ZONES[zone].from)
     const gloom = ZONES[zone].gloom + ((ZONES[zone + 1]?.gloom ?? 0.8) - ZONES[zone].gloom) * into
-    const lx = qx + 11, ly = qy + 13
+    // Squids hold the lantern out on an arm. Everyone else lets it hang below.
+    const half = hero.art.length >> 1, arm = hero.art.length === SQUID.length
+    const lx = arm ? qx + 11 : qx, ly = arm ? qy + 13 : qy + half + 9
     const reach = (22 + light * Math.min(W, H) * 0.42) * (1 + Math.sin(t * 5) * 0.015)
     dg.globalCompositeOperation = 'source-over'
     dg.clearRect(0, 0, W, H)
@@ -278,10 +283,10 @@ export function startScene(canvas: HTMLCanvasElement) {
     ink = ink.filter(p => (p.age += dt) < 1.8)
     g.fillStyle = COLORS.s
     for (const p of ink) disc(g, p.x += p.vx * dt * (1.8 - p.age), p.y += p.vy * dt * (1.8 - p.age), 3.5 - p.age * 1.9)
-    draw(SQUID, qx - 7, qy - 8 + bob, t * 4, 12)
-    g.fillStyle = COLORS.b
-    g.fillRect(qx + 5, qy + 7 + bob, 5, 1)
-    draw(LANTERN, qx + 9, qy + 8 + bob)
+    if (!arm) { g.fillStyle = COLORS.o; g.fillRect(qx, qy + bob, 1, half + 6) } // the cord, behind the body
+    draw(hero.art, qx - (hero.art[0].length >> 1), qy - half + bob, t * 4, 12)
+    if (arm) { g.fillStyle = hero.art === SQUID ? COLORS.b : COLORS.o; g.fillRect(qx + 5, qy + 7 + bob, 5, 1) }
+    draw(LANTERN, lx - 2, ly - 5 + bob)
   }
   requestAnimationFrame(frame) // the browser pauses this while the tab is hidden
 }
