@@ -121,6 +121,16 @@ input::placeholder { color: var(--soft); opacity: .8; }
   .gauge b { transition: top 1.4s cubic-bezier(.3, 0, .2, 1); }
   .entered strong { animation: arrive .9s steps(9) backwards; }
 }
+/* The panel waits for the drop to land. On narrow screens it would cover the diver, so it waits longer. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal.t3, .reveal.t4 { --hold: .36s; animation: hold var(--hold) steps(1); }
+  .reveal.t4 { --hold: .54s; }
+  .reveal.t4 h2 { animation: glint .5s var(--hold) steps(1) 3; }
+  @media (max-width: 899px) { .reveal.t3 { --hold: 1.2s; } .reveal.t4 { --hold: 2s; } }
+}
+.reveal.t4 h2 { font-size: 3rem; }
+@keyframes hold { from { opacity: 0; pointer-events: none; } }
+@keyframes glint { 50% { color: #fff; } }
 @keyframes arrive { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .met { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
 .met .sprite, .creatures .sprite { box-sizing: content-box; padding: .4rem; background: color-mix(in oklab, var(--edge), white 15%); }
