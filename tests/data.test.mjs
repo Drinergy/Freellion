@@ -97,7 +97,7 @@ const packs = {
       ['sci-mathematician', 'pythagoras', 'Pythagoras', 0], ['sci-mathematician', 'nash', 'John Nash', 1],
       ['sci-chemist', 'marie curie', 'Marie Curie', 0], ['sci-chemist', 'mendeleev', 'Dmitri Mendeleev', 0],
       ['sci-star', 'north star', 'Polaris', 0], ['sci-star', 'beetlejuice', 'Betelgeuse', 1],
-      ['sci-spacecraft', 'hubble', 'Hubble Space Telescope', 0], ['sci-spacecraft', 'apollo', 'Apollo 11', 0],
+      ['sci-spacecraft', 'hubble', 'Hubble Space Telescope', 0], ['sci-spacecraft', 'apollo', 'Apollo 11', 0], ['sci-spacecraft', 'luna 19', 'Luna 19', 2],
       ['sci-muscle', 'biceps', 'Biceps', 0], ['sci-muscle', 'quads', 'Quadriceps', 1],
       ['sci-medicine', 'biogesic', 'Paracetamol', 0], ['sci-medicine', 'viagra', 'Sildenafil', 1],
       ['sci-compound', 'salt', 'Sodium chloride', 0], ['sci-compound', 'baking soda', 'Sodium bicarbonate', 1],
@@ -117,7 +117,7 @@ const packs = {
       ['sci-mathematician', 'Leonardo da Vinci'], ['sci-chemist', 'Dolph Lundgren'], ['sci-star', 'Red giant'],
       ['sci-spacecraft', 'Millennium Falcon'], ['sci-medicine', 'Cocaine'], ['sci-medicine', 'Antibiotic'], ['sci-compound', 'Oxygen'],
       ['sci-compound', 'Ozone'], ['sci-field', 'History'], ['sci-rock', 'Quartz'], ['sci-tree', 'Quercus robur'], ['sci-flower', 'Asteraceae'],
-      ['sci-alloy', 'Gold'], ['sci-bacteria', 'Bacteria'], ['sci-bacteria', 'Malaria'],
+      ['sci-alloy', 'Gold'], ['sci-bacteria', 'Bacteria'], ['sci-bacteria', 'Malaria'], ['sci-bacteria', 'Bacillota'],
     ],
   },
 
@@ -126,7 +126,7 @@ const packs = {
     sets: {},
     everyday: [
       ['bra-makeup', 'loreal', "L'Oréal", 0], ['bra-makeup', 'fenty', 'Fenty Beauty', 1],
-      ['bra-bank', 'bpi', 'Bank of the Philippine Islands', 0], ['bra-bank', 'chase', 'JPMorgan Chase', 1],
+      ['bra-bank', 'smbc', 'Sumitomo Mitsui Banking Corporation', 4], ['bra-bank', 'bpi', 'Bank of the Philippine Islands', 0], ['bra-bank', 'chase', 'JPMorgan Chase', 1],
       ['bra-store', '7 eleven', '7-Eleven', 0], ['bra-store', 'whole foods', 'Whole Foods Market', 2],
       ['bra-hotel', 'hilton', 'Hilton', 0], ['bra-hotel', 'ritz carlton', 'Ritz-Carlton', 1],
       ['bra-toy', 'lego', 'Lego', 0], ['bra-toy', 'stuffed toy', 'Teddy bear', 1],
@@ -146,7 +146,7 @@ const packs = {
       ['bra-noodles', 'lucky me', 'Lucky Me!', 0], ['bra-noodles', 'samyang', 'Samyang', 1],
     ],
     refused: [
-      ['bra-makeup', 'Unilever'], ['bra-bank', 'Investment banking'], ['bra-store', 'Verizon'], ['bra-hotel', 'Airbnb'],
+      ['bra-makeup', 'Unilever'], ['bra-bank', 'Investment banking'], ['bra-store', 'Verizon'], ['bra-hotel', 'Airbnb'], ['bra-hotel', 'Imperial Hotel'],
       ['bra-motorcycle', 'Volkswagen Group'], ['bra-cereal', 'Muesli'], ['bra-cereal', 'Granola'], ['bra-icecream', 'Vanilla'],
       ['bra-coffee', 'Danone'], ['bra-coffee', 'Latte'], ['bra-streaming', 'Google Stadia'], ['bra-spirit', 'Red Horse'],
       ['bra-appliance', 'ABS-CBN Corporation'], ['bra-noodles', 'Ramen'],
