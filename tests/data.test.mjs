@@ -312,6 +312,10 @@ test('the real answers load, and everyday spellings find them', async () => {
     where pack in ('movies', 'music') and body ~ '^Name a (song by|movie with|movie directed by) ' group by pack order by pack`)
   assert.deepEqual(stars.map(r => r.pack), ['movies', 'music'])
   for (const { pack, n } of stars) assert.ok(n <= 17, `${n} of the ${pack} Prompts are about one person or act`)
+  const total = Object.values(packs).reduce((n, p) => n + p.count, 0)
+  assert.equal(total, 270)
+  for (const file of ['how-to-play/index.html', 'public/llms.txt', 'README.md'])
+    assert.ok((await readFile(new URL('../' + file, import.meta.url), 'utf8')).includes(`There are ${total} questions`), file)
   // The points table on the How to play page shows real answers, lowest Tier first.
   const page = await readFile(new URL('../how-to-play/index.html', import.meta.url), 'utf8')
   const examples = [...page.matchAll(/<td>\d+<\/td><td>(.+?)<\/td>/g)].map(m => m[1])

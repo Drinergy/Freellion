@@ -17,7 +17,7 @@ Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md
 - **Description**: “It’s like Family Feud. You dive deeper the rarer your answer.” Used on Home, the share image, the invite message and in the docs. Search results say “free trivia game”.
 - **Public pages**: How to play, Privacy Policy and Terms of Service, plus `sitemap.xml`, `robots.txt`, `llms.txt` and the share image `og.png`.
 - **Finished scores** change only through an approved Pending Answer.
-- **Packs** (growing to 30 Prompts each, see `../more-questions/spec.md`): Food, Geography, Movies, Music, Animals, Sports, Video Games, Science, Brands. 12 Prompts each, 11 in Brands.
+- **Packs**: Food, Geography, Movies, Music, Animals, Sports, Video Games, Science, Brands. 30 Prompts each, 270 in total.
 - **Look**: pixel-art descent from a sunset surface into the dark, lantern squid, no purple. Phone and desktop. Sound can be muted. Six Zones (from 0, 250, 600, 1,100, 1,800 and 3,000 m), each with its own water, scenery and button colours. Twelve creatures to meet, the last at 5,500 m.
 - **Tech**: React and Vite on Vercel. Answers are matched and scored inside Supabase and never sent to the browser beforehand.
 - **Out of scope**: Daily, Archive, live multiplayer, ads, payments, anything copied from krillion.io.

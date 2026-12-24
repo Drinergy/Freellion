@@ -1,5 +1,5 @@
 -- The set of Look-alike Prompts this one belongs to, such as 'song' for songs by an artist. Most have none.
-alter table game.prompts add column look_alike text;
+alter table game.prompts add column if not exists look_alike text;
 
 create or replace function public.start_dive(p_pack text default null, p_challenge uuid default null) returns uuid
 language plpgsql security definer set search_path = ''
