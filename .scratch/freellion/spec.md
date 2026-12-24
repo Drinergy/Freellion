@@ -5,7 +5,7 @@ Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md
 - **Players**: anyone can play as a Guest. The leaderboard and sending Challenges need a Google login and a name. Logging in is open to anyone and keeps the Guest's Dives.
 - **Dive**: 7 Prompts, 25 seconds each. Keep trying until time runs out; a timeout scores 0.
 - **Modes**: Infinite (all packs mixed) or one Themed Pack. Least-seen Prompts come first, so none repeats until all are seen.
-- **Tiers**: Surface 10, Shoal 25, Twilight 50, Abyss 80, Freellion 100. Each point sinks 10 m.
+- **Tiers**: Surface 10, Shoal 25, Twilight 50, Abyss 80, Freellion 100. Each point sinks 10 m. The drop gets wilder with the Tier: bubbles for Shoal, ribbons of light for Twilight, rays and shock waves for Abyss. A Freellion hits the jackpot: the light shrinks, then the diver lands spinning in gold rays and coins, with its own tune. With reduced motion only the tune plays.
 - **Rarity**: Fame sets the Tier. It comes from wiki coverage, Wikipedia reading figures, published surveys, and answers set by hand in `data/prompts.mjs` and `data/more-prompts.mjs`. After 20 plays of a Prompt, an answer the Group gives often (15% of plays or more) drops one Tier.
 - **Repeats**: a repeated answer scores its normal Tier.
 - **Typos**: 1 edit from 5 letters, 2 from 9. The matched answer is shown. A tie asks for a retype.

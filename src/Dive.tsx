@@ -50,8 +50,9 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     setScore(v.score)
     scene.sink(v.score * 10)
     scene.light(1)
+    scene.burst(v.tier)
     const zone = zoneAt(v.score * 10), fresh = zone > zoneAt(score * 10)
-    if (fresh) setTimeout(() => sound.zone(zone), 650) // after the notes for the answer
+    if (fresh) setTimeout(() => sound.zone(zone), v.tier === 4 ? 1700 : v.tier === 3 ? 900 : 650) // after the notes for the answer
     setReveal({ ...v, typed, entered: fresh ? ZONES[zone].name : undefined, met: metBy(v.score * 10).filter(c => c.depth > score * 10).at(-1) })
   }, [score])
 
@@ -142,7 +143,8 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
               )}
               {reveal !== 'timeout' && reveal.entered && <p className="entered">You reached <strong>{reveal.entered}</strong></p>}
               {reveal !== 'timeout' && reveal.met && <p className="met"><Sprite art={reveal.met.art} size={3} /> <span>You met <strong>{reveal.met.name}</strong></span></p>}
-              <button className="big" autoFocus onClick={next}>{prompt.pos === 7 ? 'See your dive' : 'Next question'}</button>
+              {/* The panel can still be hidden behind the drop. A second Enter must not skip it unseen. */}
+              <button className="big" autoFocus onClick={e => { if (getComputedStyle(e.currentTarget.parentElement!).opacity !== '0') next() }}>{prompt.pos === 7 ? 'See your dive' : 'Next question'}</button>
             </div>
           )}
         </>
