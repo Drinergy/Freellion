@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, logOut, TIERS, type Challenge, type Profile, type Row } from './api'
 import { LogIn } from './App'
 import { SQUID } from './art'
@@ -20,7 +20,6 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
-  const [error, setError] = useState('')
   useEffect(() => { if (id) api.challenge(id).then(setChallenge, () => {}) }, [id])
   // Scrolling down Home is a dive too.
   useEffect(() => {
@@ -30,10 +29,6 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
     addEventListener('scroll', dip, { passive: true })
     return () => { removeEventListener('scroll', dip); scene.play(false) }
   }, [])
-  const remove = async () => {
-    if (!confirm('Delete your account? Your name, dives and answers will be gone for good.')) return
-    try { await api.deleteAccount(); await logOut() } catch (e) { setError((e as Error).message) }
-  }
   const total = profile.packs.reduce((n, p) => n + p.prompts, 0)
   return (
     <div className="home">
@@ -70,14 +65,38 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
             <div className="row">
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s Family Feud backwards: the answer nobody else thinks of wins.', location.origin))}>Invite friends</button>
               <button className="link" onClick={logOut}>Log out</button>
-              <button className="link" onClick={remove}>Delete my account</button>
+              <DeleteAccount name={profile.name!} />
             </div>
             <p className="note" role="status">{invite}</p>
-            {error && <p className="error" role="alert">{error}</p>}
           </section>
         </>}
       <footer className="legal"><a href="/privacy/">Privacy Policy</a> <a href="/terms/">Terms of Service</a></footer>
     </div>
+  )
+}
+
+function DeleteAccount({ name }: { name: string }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const remove = async () => {
+    setBusy(true)
+    setFailed(false)
+    try { await api.deleteAccount(); await logOut() } catch { setFailed(true); setBusy(false) }
+  }
+  return (
+    <>
+      <button className="link" onClick={() => { setFailed(false); dialog.current!.showModal() }}>Delete my account</button>
+      <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-text">
+        <div className="hanging"><Sprite art={SQUID} size={5} /></div>
+        <h1 id="delete-title">Delete your account?</h1>
+        <p id="delete-text">{name}’s squid leaves the leaderboard. Your name, dives and answers will be gone for good.</p>
+        {failed && <p className="hint" role="alert">Your account was not deleted. Check your connection and try again.</p>}
+        {/* The safe button comes first, because the browser focuses the first one. */}
+        <button className="big" disabled={busy} onClick={() => dialog.current!.close()}>Keep my account</button>
+        <button className="danger" disabled={busy} onClick={remove}>{busy ? 'Deleting…' : 'Delete for good'}</button>
+      </dialog>
+    </>
   )
 }
 

@@ -198,3 +198,19 @@ a:focus-visible { outline-offset: 3px; }
 .page h2 { margin-top: 1.25rem; }
 .page ul { display: grid; gap: .5rem; padding-left: 1.25rem; }
 .back { gap: .75rem; justify-self: start; font: 600 1.5rem/1 var(--pixel); text-decoration: none; }
+
+/* A panel with a pixel edge. The player's squid hangs in it from the same rope as on the leaderboard. */
+dialog { margin: auto; border: 0; width: min(100% - 2rem, 26rem); padding: 0 1.75rem 1.75rem; color: var(--pale); clip-path: var(--notch);
+  background: linear-gradient(var(--panel), var(--panel)) center / calc(100% - 8px) calc(100% - 8px) no-repeat var(--edge); }
+dialog[open] { display: grid; gap: .85rem; text-align: center; }
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(3 6 8 / .72); overflow: hidden; overscroll-behavior: contain; }
+dialog h1 { font-size: 2rem; }
+dialog .big { margin-top: .5rem; }
+.hanging { display: grid; justify-items: center; }
+.hanging::before { content: ''; width: 4px; height: 2.5rem; background: var(--edge); }
+.danger { background: #6b1f22; }
+.danger:hover { background: #8f2a2e; }
+button:disabled { opacity: .6; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: drop .35s steps(7); } }
+@keyframes drop { from { translate: 0 -3rem; opacity: 0; } }
