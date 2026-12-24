@@ -94,7 +94,7 @@ for (const p of prompts) {
     .filter(x => !seen.has(x.label.toLowerCase()) && seen.set(x.label.toLowerCase(), 1))
   const answers = list.map((x, i) => ({
     label: x.label,
-    tier: Math.max(p.floor ?? 0, tierAt(i, list.length, p.deep)),
+    tier: p.series?.test(x.label) ? 2 : Math.max(p.floor ?? 0, tierAt(i, list.length, p.deep)),
     aliases: [...new Set([...x.aliases, x.title && plain(x.title), ...shorter(p, x.label)].filter(a => a && a !== x.label && !p.skip?.test(a)))],
   }))
   const bare = s => s.toLowerCase().replace(/^the\s+|[^\p{L}\p{N}]/gu, '')
