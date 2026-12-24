@@ -4,7 +4,7 @@ alter table game.prompts add column if not exists look_alike text;
 create or replace function public.start_dive(p_pack text default null, p_challenge uuid default null) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
-declare me uuid := game.me(); new_id uuid; spin float8; picked text[]; next_id text; last_set text;
+declare me uuid := game.me(); new_id uuid; picked text[]; next_id text; last_set text;
 begin
   -- Far more than anyone can play, but it stops a script from filling the database. The lock makes calls sent together count one by one.
   perform pg_advisory_xact_lock(hashtextextended(me::text, 0));
@@ -33,22 +33,22 @@ begin
     raise exception 'That pack does not exist.';
   end if;
   insert into game.dives (user_id, pack) values (me, p_pack) returning id into new_id;
-  -- Least-seen first, so nothing repeats until everything has been seen. When only some of the equally seen fit,
-  -- every nth of them is taken in order of set, from a random start, so each set gives its fair share.
-  spin := random();
+  -- Least-seen first, but at most 4 of one set while there are others, because 5 of 7 would have to touch.
+  -- Among the equally seen, each set is spread evenly from 0 to 1, so the 7 lowest hold a fair share of each.
   select coalesce(array_agg(id), '{}') into picked from (
-    select id, n, least(n, greatest(7 - before, 0)) as take, floor(spin * n)::int as shift,
-           row_number() over (partition by seen order by look_alike, random()) as i
-    from (
-      select *, count(*) over (partition by seen) as n,
-             count(*) over (order by seen) - count(*) over (partition by seen) as before
+    select id from (
+      select *, row_number() over (partition by look_alike order by seen, spread) as nth
       from (
-        select p.id, p.look_alike,
-               (select count(*) from game.steps s join game.dives d on d.id = s.dive_id
-                where d.user_id = me and s.prompt_id = p.id and s.served_at is not null) as seen
-        from game.prompts p
-        where p.live and (p_pack is null or p.pack = p_pack)) counted) levels) ranked
-  where (i * take + shift) / n > ((i - 1) * take + shift) / n;
+        select id, look_alike, seen,
+               (row_number() over (partition by seen, look_alike order by random()) - random()) / count(*) over (partition by seen, look_alike) as spread
+        from (
+          select p.id, p.look_alike,
+                 (select count(*) from game.steps s join game.dives d on d.id = s.dive_id
+                  where d.user_id = me and s.prompt_id = p.id and s.served_at is not null) as seen
+          from game.prompts p
+          where p.live and (p_pack is null or p.pack = p_pack)) counted) spaced) ranked
+    order by look_alike is not null and nth > 4, seen, spread
+    limit 7) first_7;
 
   -- Random order, but never the same set twice in a row while there is another choice.
   -- A set that fills more than half of what is left has to go now, or two of it would touch later.
