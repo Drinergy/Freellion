@@ -49,10 +49,32 @@ const packs = {
   },
 
   geography: {
-    count: 12,
-    sets: { city: 'geo-japan' },
-    everyday: [],
-    refused: [],
+    count: 30,
+    sets: { city: 'geo-china geo-france geo-germany geo-italy geo-japan geo-uk-city geo-us-city', continent: 'geo-africa geo-americas geo-asia geo-europe' },
+    everyday: [
+      ['geo-africa', 'egypt', 'Egypt', 0], ['geo-africa', 'ivory coast', 'Ivory Coast', 2], ['geo-africa', 'lesotho', 'Lesotho', 4],
+      ['geo-europe', 'england', 'United Kingdom', 0], ['geo-europe', 'holland', 'Netherlands', 1], ['geo-europe', 'cyprus', 'Cyprus', 3],
+      ['geo-asia', 'korea', 'South Korea', 0], ['geo-asia', 'taiwan', 'Taiwan', 1], ['geo-asia', 'palestine', 'Palestine', 3], ['geo-asia', 'cyprus', 'Cyprus', 4],
+      ['geo-americas', 'usa', 'United States', 0], ['geo-americas', 'st lucia', 'Saint Lucia', 4],
+      ['geo-us-capital', 'boston', 'Boston', 0], ['geo-us-capital', 'st paul', 'Saint Paul', 3],
+      ['geo-heritage', 'pyramids', 'Pyramids of Giza', 0], ['geo-heritage', 'yellowstone', 'Yellowstone', 1], ['geo-heritage', 'banaue rice terraces', 'Rice Terraces of the Philippine Cordilleras', 1],
+      ['geo-germany', 'munich', 'Munich', 0], ['geo-germany', 'koln', 'Cologne', 1],
+      ['geo-us-city', 'nyc', 'New York City', 0], ['geo-us-city', 'philadelphia', 'Philadelphia', 1], ['geo-us-city', 'salt lake city', 'Salt Lake City', 1],
+      ['geo-uk-city', 'london', 'London', 0], ['geo-uk-city', 'reading', 'Reading', 2],
+      ['geo-italy', 'rome', 'Rome', 0], ['geo-italy', 'pompeii', 'Pompei', 2],
+      ['geo-france', 'paris', 'Paris', 0], ['geo-france', 'cannes', 'Cannes', 1],
+      ['geo-china', 'peking', 'Beijing', 0], ['geo-china', 'suzhou', 'Suzhou', 2],
+      ['geo-waterfall', 'niagara', 'Niagara Falls', 0], ['geo-waterfall', 'iguazu', 'Iguazu Falls', 1],
+      ['geo-bridge', 'golden gate', 'Golden Gate Bridge', 0], ['geo-bridge', 'san juanico', 'San Juanico Bridge', 1],
+      ['geo-castle', 'buckingham', 'Buckingham Palace', 0], ['geo-castle', 'malacanang', 'Malacañang Palace', 1],
+      ['geo-national-park', 'yosemite', 'Yosemite National Park', 0], ['geo-national-park', 'smoky mountains', 'Great Smoky Mountains National Park', 1],
+      ['geo-currency', 'dollar', 'United States dollar', 0], ['geo-currency', 'peso', 'Philippine peso', 0], ['geo-currency', 'rupee', 'Indian rupee', 1],
+      ['geo-language', 'mandarin', 'Chinese', 0], ['geo-language', 'bisaya', 'Cebuano', 1],
+    ],
+    refused: [
+      ['geo-africa', 'Yemen'], ['geo-europe', 'Kingdom of Romania'], ['geo-asia', 'Hong Kong'], ['geo-americas', 'Puerto Rico'], ['geo-uk-city', 'Dublin'],
+      ['geo-us-city', 'Toronto'], ['geo-italy', 'Vatican City'], ['geo-castle', 'Hogwarts'], ['geo-currency', 'Coinbase'], ['geo-language', 'Python'],
+    ],
   },
 
   movies: {
@@ -114,10 +136,32 @@ const packs = {
   },
 
   animals: {
-    count: 12,
+    count: 30,
     sets: {},
-    everyday: [],
-    refused: [],
+    everyday: [
+      ['ani-mammal', 'dog', 'Dog', 0], ['ani-mammal', 'carabao', 'Water buffalo', 1], ['ani-mammal', 'orca', 'Killer whale', 1],
+      ['ani-reptile', 'crocodile', 'Crocodile', 0], ['ani-reptile', 'butiki', 'House gecko', 2],
+      ['ani-amphibian', 'palaka', 'Frog', 0], ['ani-amphibian', 'axolotl', 'Axolotl', 1],
+      ['ani-rodent', 'mouse', 'Mouse', 0], ['ani-rodent', 'capybara', 'Capybara', 1],
+      ['ani-marsupial', 'kangaroo', 'Kangaroo', 0], ['ani-marsupial', 'tasmanian devil', 'Tasmanian devil', 1],
+      ['ani-lizard', 'gecko', 'Gecko', 0], ['ani-lizard', 'bayawak', 'Monitor lizard', 1],
+      ['ani-turtle', 'pawikan', 'Sea turtle', 0], ['ani-turtle', 'leatherback', 'Leatherback sea turtle', 1],
+      ['ani-arachnid', 'tarantula', 'Tarantula', 0], ['ani-arachnid', 'garapata', 'Tick', 1],
+      ['ani-butterfly', 'monarch', 'Monarch butterfly', 0], ['ani-butterfly', 'atlas moth', 'Atlas moth', 1],
+      ['ani-raptor', 'agila', 'Eagle', 0], ['ani-raptor', 'haribon', 'Philippine eagle', 1],
+      ['ani-owl', 'snowy', 'Snowy owl', 0], ['ani-owl', 'great horned', 'Great horned owl', 1],
+      ['ani-parrot', 'macaw', 'Macaw', 0], ['ani-parrot', 'budgie', 'Budgerigar', 1],
+      ['ani-penguin', 'emperor', 'Emperor penguin', 0], ['ani-penguin', 'fairy penguin', 'Little penguin', 1],
+      ['ani-hoofed', 'horse', 'Horse', 0], ['ani-hoofed', 'giraffe', 'Giraffe', 1],
+      ['ani-cattle', 'wagyu', 'Wagyu', 0], ['ani-cattle', 'holstein', 'Holstein Friesian cattle', 1],
+      ['ani-rabbit', 'holland lop', 'Holland Lop', 0], ['ani-rabbit', 'angora', 'Angora rabbit', 1],
+      ['ani-crustacean', 'hipon', 'Shrimp', 0], ['ani-crustacean', 'crawfish', 'Crayfish', 1],
+      ['ani-extinct', 'dodo', 'Dodo', 0], ['ani-extinct', 't rex', 'Tyrannosaurus', 0], ['ani-extinct', 'tasmanian tiger', 'Thylacine', 1],
+    ],
+    refused: [
+      ['ani-mammal', 'Mammal'], ['ani-mammal', 'Penguin'], ['ani-reptile', 'Frog'], ['ani-amphibian', 'Lizard'], ['ani-rodent', 'Rabbit'], ['ani-marsupial', 'Platypus'],
+      ['ani-lizard', 'Crocodile'], ['ani-arachnid', 'Ant'], ['ani-raptor', 'Parrot'], ['ani-penguin', 'Puffin'], ['ani-hoofed', 'Dog'], ['ani-crustacean', 'Squid'], ['ani-extinct', 'Lion'],
+    ],
   },
 
   sports: {
