@@ -114,7 +114,7 @@ for (const p of prompts) {
     // A spelling set by hand belongs to that answer alone.
     if (p.titles) for (const a of answers) if (!same(a.label, label)) a.aliases = a.aliases.filter(x => ![label, ...aliases].some(y => bare(x) === bare(y)))
   }
-  lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, answers }))
+  lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, like: p.like, answers }))
   console.log(p.id.padEnd(20), String(answers.length).padStart(4), '|', answers.slice(0, 5).map(a => a.label).join(', '), '...', answers.slice(-3).map(a => a.label).join(', '))
 }
 // Anyone can edit Wikidata, so a label must never be able to close the $json$ quote.
