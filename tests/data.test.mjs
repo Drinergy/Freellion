@@ -56,17 +56,61 @@ const packs = {
   },
 
   movies: {
-    count: 12,
-    sets: { 'film-person': 'mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-scorsese mov-spielberg mov-tarantino' },
-    everyday: [],
-    refused: [],
+    count: 30,
+    sets: { 'film-person': 'mov-burton mov-chan mov-cruise mov-deniro mov-depp mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-pitt mov-sandler mov-scorsese mov-smith mov-spielberg mov-streep mov-tarantino' },
+    everyday: [
+      ['mov-cruise', 'top gun', 'Top Gun', 0], ['mov-cruise', 'mission impossible 4', 'Mission: Impossible – Ghost Protocol', 1],
+      ['mov-pitt', 'fight club', 'Fight Club', 0], ['mov-pitt', 'oceans 11', "Ocean's Eleven", 0],
+      ['mov-smith', 'men in black', 'Men in Black', 0], ['mov-smith', 'pursuit of happiness', 'The Pursuit of Happyness', 0],
+      ['mov-depp', 'pirates of the carribean', 'Pirates of the Caribbean: The Curse of the Black Pearl', 0], ['mov-depp', 'sweeney todd', 'Sweeney Todd: The Demon Barber of Fleet Street', 1],
+      ['mov-sandler', '50 first dates', '50 First Dates', 0], ['mov-sandler', 'zohan', "You Don't Mess with the Zohan", 1],
+      ['mov-chan', 'rush hour', 'Rush Hour', 0], ['mov-chan', 'kung fu panda', 'Kung Fu Panda', 1],
+      ['mov-streep', 'devil wears prada', 'The Devil Wears Prada', 0], ['mov-streep', 'mamma mia 2', 'Mamma Mia! Here We Go Again', 0],
+      ['mov-deniro', 'taxi driver', 'Taxi Driver', 0], ['mov-deniro', 'godfather 2', 'The Godfather Part II', 0],
+      ['mov-burton', 'beetlejuice', 'Beetlejuice', 0], ['mov-burton', 'corpse bride', 'Corpse Bride', 1],
+      ['mov-disney', 'lion king', 'The Lion King', 0], ['mov-disney', '101 dalmatians', 'One Hundred and One Dalmatians', 1],
+      ['mov-dreamworks', 'shrek', 'Shrek', 0], ['mov-dreamworks', 'madagascar 2', 'Madagascar: Escape 2 Africa', 1],
+      ['mov-bond', 'skyfall', 'Skyfall', 0], ['mov-bond', 'license to kill', 'Licence to Kill', 3],
+      ['mov-dc', 'dark knight', 'The Dark Knight', 0], ['mov-dc', 'batman vs superman', 'Batman v Superman: Dawn of Justice', 1],
+      ['mov-christmas', 'grinch', 'The Grinch', 0], ['mov-christmas', 'die hard', 'Die Hard', 1],
+      ['mov-horror', 'conjuring', 'The Conjuring', 0], ['mov-horror', 'chucky', "Child's Play", 1],
+      ['mov-animated', 'finding nemo', 'Finding Nemo', 0], ['mov-animated', 'spirited away', 'Spirited Away', 1],
+      ['mov-musical', 'les mis', 'Les Misérables', 0], ['mov-musical', 'singing in the rain', "Singin' in the Rain", 1],
+      ['mov-romcom', 'crazy rich asians', 'Crazy Rich Asians', 0], ['mov-romcom', 'bridget jones', "Bridget Jones's Diary", 1],
+    ],
+    refused: [
+      ['mov-burton', 'The Nightmare Before Christmas'], ['mov-disney', 'Toy Story'], ['mov-dreamworks', 'Minions'], ['mov-dc', 'Iron Man'],
+      ['mov-christmas', 'Eyes Wide Shut'], ['mov-horror', 'Toy Story'], ['mov-musical', 'Bohemian Rhapsody'], ['mov-smith', 'The Karate Kid'],
+    ],
   },
 
   music: {
-    count: 12,
-    sets: { song: 'mus-beatles mus-jackson mus-mars mus-queen mus-swift' },
-    everyday: [],
-    refused: [],
+    count: 30,
+    sets: { song: 'mus-abba mus-adele mus-beatles mus-beyonce mus-bieber mus-bts mus-coldplay mus-eilish mus-eminem mus-gaga mus-grande mus-jackson mus-mars mus-queen mus-rihanna mus-sheeran mus-swift' },
+    everyday: [
+      ['mus-sheeran', 'shape of you', 'Shape of You', 0], ['mus-sheeran', 'a team', 'The A Team', 1],
+      ['mus-adele', 'hello', 'Hello', 0], ['mus-adele', 'rumor has it', 'Rumour Has It', 1],
+      ['mus-rihanna', 'umbrella', 'Umbrella', 0], ['mus-rihanna', 'only girl in the world', 'Only Girl', 0],
+      ['mus-beyonce', 'put a ring on it', 'Single Ladies', 0], ['mus-beyonce', 'if i were a boy', 'If I Were a Boy', 0],
+      ['mus-gaga', 'poker face', 'Poker Face', 0], ['mus-gaga', 'born this way', 'Born This Way', 0],
+      ['mus-bieber', 'baby', 'Baby', 0], ['mus-bieber', 'where are you now', 'Where Are Ü Now', 1],
+      ['mus-grande', 'thank you next', 'Thank U, Next', 0], ['mus-grande', 'seven rings', '7 Rings', 0],
+      ['mus-eilish', 'bad guy', 'Bad Guy', 0], ['mus-eilish', 'i dont wanna be you anymore', 'Idontwannabeyouanymore', 1],
+      ['mus-coldplay', 'yellow', 'Yellow', 0], ['mus-coldplay', 'sky full of stars', 'A Sky Full of Stars', 0],
+      ['mus-abba', 'dancing queen', 'Dancing Queen', 0], ['mus-abba', 'gimme gimme gimme', 'Gimme! Gimme! Gimme!', 0],
+      ['mus-eminem', 'lose yourself', 'Lose Yourself', 0], ['mus-eminem', 'slim shady', 'The Real Slim Shady', 0],
+      ['mus-bts', 'dynamite', 'Dynamite', 0], ['mus-bts', 'silver spoon', 'Baepsae', 2],
+      ['mus-male', 'bruno mars', 'Bruno Mars', 0], ['mus-male', 'elvis', 'Elvis Presley', 0],
+      ['mus-boyband', 'one direction', 'One Direction', 0], ['mus-boyband', 'txt', 'Tomorrow X Together', 1],
+      ['mus-girlgroup', 'blackpink', 'Blackpink', 0], ['mus-girlgroup', 'snsd', "Girls' Generation", 1],
+      ['mus-guitarist', 'hendrix', 'Jimi Hendrix', 0], ['mus-guitarist', 'van halen', 'Eddie Van Halen', 1],
+      ['mus-musical', 'les mis', 'Les Misérables', 0], ['mus-musical', 'phantom of the opera', 'The Phantom of the Opera', 0],
+      ['mus-dj', 'khaled', 'DJ Khaled', 1], ['mus-dj', 'marshmallow', 'Marshmello', 0],
+    ],
+    refused: [
+      ['mus-beyonce', 'Lemonade'], ['mus-bieber', 'My World'], ['mus-bts', 'Seven'], ['mus-male', 'Keanu Reeves'],
+      ['mus-guitarist', 'Madonna'], ['mus-dj', 'Bob Dylan'], ['mus-boyband', 'Blackpink'], ['mus-girlgroup', 'Exo'],
+    ],
   },
 
   animals: {
@@ -124,6 +168,11 @@ test('the real answers load, and everyday spellings find them', async () => {
     for (const [prompt, typed] of refused)
       assert.deepEqual((await db.query('select * from game.match($1, game.norm($2))', [prompt, typed])).rows, [], `${typed} is not in ${prompt}`)
   }
+  // Someone who does not follow one star still has plenty to answer.
+  const { rows: stars } = await db.query(`select pack, count(*)::int n from game.prompts
+    where pack in ('movies', 'music') and body ~ '^Name a (song by|movie with|movie directed by) ' group by pack order by pack`)
+  assert.deepEqual(stars.map(r => r.pack), ['movies', 'music'])
+  for (const { pack, n } of stars) assert.ok(n <= 17, `${n} of the ${pack} Prompts are about one person or act`)
   // The points table on the How to play page shows real answers, lowest Tier first.
   const page = await readFile(new URL('../how-to-play/index.html', import.meta.url), 'utf8')
   const examples = [...page.matchAll(/<td>\d+<\/td><td>(.+?)<\/td>/g)].map(m => m[1])
