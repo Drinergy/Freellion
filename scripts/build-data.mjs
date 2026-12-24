@@ -81,6 +81,7 @@ function shorter(p, name) {
   if (p.id.startsWith('vid-')) out.push(name.replace(/\b[IVX]{2,}\b|(?<=Fantasy )[VX]\b/g, r => ROMAN[r] ?? r))
   return out
 }
+const plural = s => /[^aeiou]y$/.test(s) ? s.slice(0, -1) + 'ies' : /(s|x|ch|sh|o)$/.test(s) ? s + 'es' : s + 's'
 const named = (p, s) => p.rename === 'strip' ? s.replace(p.strip, '') : p.rename?.[s] ?? s
 const lines = []
 for (const p of prompts) {
@@ -93,7 +94,7 @@ for (const p of prompts) {
     .filter(x => !seen.has(x.label.toLowerCase()) && seen.set(x.label.toLowerCase(), 1))
   const answers = list.map((x, i) => ({
     label: x.label,
-    tier: tierAt(i, list.length, p.deep),
+    tier: Math.max(p.floor ?? 0, tierAt(i, list.length, p.deep)),
     aliases: [...new Set([...x.aliases, x.title && plain(x.title), ...shorter(p, x.label)].filter(a => a && a !== x.label && !p.skip?.test(a)))],
   }))
   const bare = s => s.toLowerCase().replace(/^the\s+|[^\p{L}\p{N}]/gu, '')
@@ -114,6 +115,8 @@ for (const p of prompts) {
     // A spelling set by hand belongs to that answer alone.
     if (p.titles) for (const a of answers) if (!same(a.label, label)) a.aliases = a.aliases.filter(x => ![label, ...aliases].some(y => bare(x) === bare(y)))
   }
+  // Short words get no typo allowance, so "apples" would miss "Apple".
+  if (p.plural) for (const a of answers) a.aliases.push(plural(a.label))
   lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, like: p.like, answers }))
   console.log(p.id.padEnd(20), String(answers.length).padStart(4), '|', answers.slice(0, 5).map(a => a.label).join(', '), '...', answers.slice(-3).map(a => a.label).join(', '))
 }
