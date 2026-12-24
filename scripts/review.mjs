@@ -1,9 +1,9 @@
-// Review of Pending Answers. Uses Supabase when .env.local has the keys, else the local dev server.
+// Review of Pending Answers. Uses the live game when .env.review has the keys, else the local dev server.
 //   npm run review                                  list what is waiting
 //   npm run review -- approve <id> "<label>" [tier]   tier 0-4, only needed for a new answer
 //   npm run review -- deny <id>
 const { VITE_SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env
-if (url && !key) { console.error('Add SUPABASE_SECRET_KEY to .env.local to review the live game.'); process.exit(1) }
+if (url && !key) { console.error('Add SUPABASE_SECRET_KEY to .env.review to review the live game.'); process.exit(1) }
 
 async function call(fn, args = {}) {
   const r = await fetch(url ? `${url}/rest/v1/rpc/${fn}` : `http://localhost:5173/__local/service/${fn}`, {

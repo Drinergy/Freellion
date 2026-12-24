@@ -72,4 +72,4 @@ To update a game that is already online, run the same command with only the migr
 
 ## Review missing answers
 
-Copy `.env.example` to `.env.local` and fill it in. Then ask Claude Code to "review the answers".
+Create `.env.review` with two lines, `VITE_SUPABASE_URL=` and `SUPABASE_SECRET_KEY=`, and fill them in. Keep the secret key out of Vercel and GitHub: it has full access to the database. Then ask Claude Code to "review the answers".

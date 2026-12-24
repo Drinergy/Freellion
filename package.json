@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "test": "node --test tests/",
     "data": "node scripts/build-data.mjs",
-    "review": "node --env-file-if-exists=.env.local scripts/review.mjs"
+    "review": "node --env-file-if-exists=.env.review scripts/review.mjs"
   },
   "dependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",
