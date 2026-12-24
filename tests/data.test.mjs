@@ -16,18 +16,114 @@ const cases = [
   ['ani-fish', 'bangus', 'Milkfish'], ['ani-whale', 'orca', 'Killer whale'], ['ani-primate', 'tarsius', 'Tarsier'], ['ani-shark', 'carcharodon', 'Great white shark'], ['bra-fastfood', 'mcdo', "McDonald's"], ['mus-swift', '22', '22'],
 ]
 
+// What each Themed Pack holds. `sets`: its Look-alike Prompts. `everyday`: what people type, the answer it finds and its Tier.
+// `refused`: guesses that do not belong. Every new Prompt needs at least one everyday answer.
+const packs = {
+  food: {
+    count: 30,
+    sets: { 'food-country': 'food-chinese food-indian food-italian food-japanese food-korean food-mexican' },
+    everyday: [
+      ['food-pasta', 'penne', 'Penne', 0],
+      ['food-fruit', 'apples', 'Apple', 0], ['food-fruit', 'pinya', 'Pineapple', 0], ['food-fruit', 'langka', 'Jackfruit', 2],
+      ['food-vegetable', 'potatoes', 'Potato', 0], ['food-vegetable', 'talong', 'Eggplant', 1],
+      ['food-nut', 'peanuts', 'Peanut', 0], ['food-nut', 'almond', 'Almond', 0],
+      ['food-potato', 'fries', 'French fries', 0], ['food-potato', 'mashed potatoes', 'Mashed potato', 0],
+      ['food-japanese', 'sushi', 'Sushi', 0], ['food-japanese', 'karage', 'Karaage', 2],
+      ['food-mexican', 'tacos', 'Taco', 0], ['food-mexican', 'guac', 'Guacamole', 1],
+      ['food-indian', 'naan', 'Naan', 0], ['food-indian', 'chicken curry', 'Chicken curry', 1],
+      ['food-chinese', 'siomai', 'Shumai', 1], ['food-chinese', 'dumplings', 'Dumpling', 0],
+      ['food-korean', 'samgyup', 'Samgyeopsal', 0], ['food-korean', 'topokki', 'Tteokbokki', 0],
+      ['food-italian', 'pizza', 'Pizza', 0], ['food-italian', 'lasagne', 'Lasagna', 0],
+      ['food-coffee', 'capuccino', 'Cappuccino', 0], ['food-coffee', 'barako', 'Kapeng barako', 3],
+      ['food-herb', 'basil', 'Basil', 0], ['food-herb', 'cilantro', 'Coriander', 1],
+      ['food-tea', 'green', 'Green tea', 0], ['food-tea', 'boba', 'Bubble tea', 0], ['food-tea', 'chai', 'Masala chai', 1],
+      ['food-rice', 'fried rice', 'Fried rice', 0], ['food-rice', 'lugaw', 'Congee', 1],
+      ['food-salad', 'ceasar salad', 'Caesar salad', 0], ['food-salad', 'slaw', 'Coleslaw', 1],
+      ['food-pastry', 'doughnut', 'Donut', 0], ['food-pastry', 'eclair', 'Éclair', 1],
+      ['food-dumpling', 'siomai', 'Shumai', 0], ['food-dumpling', 'xiao long bao', 'Xiaolongbao', 1],
+      ['food-pepper', 'jalapeno', 'Jalapeño', 0], ['food-pepper', 'siling labuyo', "Bird's eye chili", 1],
+    ],
+    refused: [
+      ['food-pasta', 'Carbonara'], ['food-coffee', 'Starbucks'], ['food-tea', 'Lipton'], ['food-fruit', 'Carrot'],
+    ],
+  },
+
+  geography: {
+    count: 12,
+    sets: { city: 'geo-japan' },
+    everyday: [],
+    refused: [],
+  },
+
+  movies: {
+    count: 12,
+    sets: { 'film-person': 'mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-scorsese mov-spielberg mov-tarantino' },
+    everyday: [],
+    refused: [],
+  },
+
+  music: {
+    count: 12,
+    sets: { song: 'mus-beatles mus-jackson mus-mars mus-queen mus-swift' },
+    everyday: [],
+    refused: [],
+  },
+
+  animals: {
+    count: 12,
+    sets: {},
+    everyday: [],
+    refused: [],
+  },
+
+  sports: {
+    count: 12,
+    sets: {},
+    everyday: [],
+    refused: [],
+  },
+
+  games: {
+    count: 12,
+    sets: { 'game-series': 'vid-final-fantasy vid-mario vid-zelda' },
+    everyday: [],
+    refused: [],
+  },
+
+  science: {
+    count: 12,
+    sets: {},
+    everyday: [],
+    refused: [],
+  },
+
+  brands: {
+    count: 11,
+    sets: {},
+    everyday: [],
+    refused: [],
+  },
+}
+
 test('the real answers load, and everyday spellings find them', async () => {
   const db = await openDb({ seed: true })
-  const { rows: thin } = await db.query(`select p.id, count(a.id)::int n from game.prompts p left join game.answers a on a.prompt_id = p.id group by p.id having count(a.id) < 15`)
-  assert.deepEqual(thin, [], 'every prompt has at least 15 answers')
-  assert.equal((await db.query('select count(*)::int n from game.prompts')).rows[0].n, 107)
-  const { rows: sets } = await db.query('select look_alike, array_agg(id order by id) ids from game.prompts where look_alike is not null group by 1 order by 1')
-  assert.deepEqual(sets.map(s => [s.look_alike, s.ids.join(' ')]), [
-    ['city', 'geo-japan'],
-    ['film-person', 'mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-scorsese mov-spielberg mov-tarantino'],
-    ['game-series', 'vid-final-fantasy vid-mario vid-zelda'],
-    ['song', 'mus-beatles mus-jackson mus-mars mus-queen mus-swift'],
-  ])
+  const { rows: thin } = await db.query(`select p.id, count(a.id)::int n, count(distinct a.tier)::int tiers from game.prompts p left join game.answers a on a.prompt_id = p.id
+    group by p.id having count(a.id) < 15 or count(distinct a.tier) < 5`)
+  assert.deepEqual(thin, [], 'every prompt has at least 15 answers and all five Tiers')
+  for (const [pack, { count, sets, everyday, refused }] of Object.entries(packs)) {
+    const { rows } = await db.query('select id, look_alike from game.prompts where pack = $1 order by id', [pack])
+    assert.equal(rows.length, count, `Prompts in ${pack}`)
+    const alike = rows.filter(r => r.look_alike)
+    assert.deepEqual(Object.fromEntries(alike.map(r => [r.look_alike, alike.filter(x => x.look_alike === r.look_alike).map(x => x.id).join(' ')])), sets)
+    const got = []
+    for (const [prompt, typed] of everyday) {
+      const { rows: hits } = await db.query('select a.label, a.tier from game.match($1, game.norm($2)) m join game.answers a on a.id = m', [prompt, typed])
+      got.push([prompt, typed, ...hits.flatMap(h => [h.label, h.tier])])
+    }
+    assert.deepEqual(got, everyday)
+    for (const [prompt, typed] of refused)
+      assert.deepEqual((await db.query('select * from game.match($1, game.norm($2))', [prompt, typed])).rows, [], `${typed} is not in ${prompt}`)
+  }
   // The points table on the How to play page shows real answers, lowest Tier first.
   const page = await readFile(new URL('../how-to-play/index.html', import.meta.url), 'utf8')
   const examples = [...page.matchAll(/<td>\d+<\/td><td>(.+?)<\/td>/g)].map(m => m[1])

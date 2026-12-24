@@ -1,12 +1,14 @@
 import { all, by, deep, film, is, kind, starring } from './query.mjs'
 import { more } from './more-prompts.mjs'
-import { third } from './third-prompts.mjs'
+import { third, unfinished } from './third-prompts.mjs'
 
 // One entry per Prompt. `where` is SPARQL that binds ?i to each accepted answer on Wikidata.
 // `min`: fewest wiki pages an answer needs. `drop`: labels that are wrong or too vague.
 // `strip`: a word players may leave out, as in "Lake Superior" or "Gouda cheese".
 // `skip`: a pattern for labels that do not belong. `titles`: name answers by their English Wikipedia page, which is tidier than Wikidata.
 // `rename`: a better name for the label. `most`: how many to fetch, 400 if not given. `deep`: rank where Freellion starts, about 120 if not given.
+// `floor`: lowest Tier a fetched answer can get, so only `add` sets the everyday ones. For subjects where wiki coverage says little.
+// `plural`: also accept each answer with an s, for things people name in the plural.
 // Without `where`, a Prompt has only its `add` answers.
 // `like`: the set of Look-alike Prompts it belongs to: song, film-person, city, continent, food-country or game-series. Most have none.
 // `add`: answers Wikidata misses or ranks badly, as [label, Tier 0-4, ...aliases].
@@ -63,5 +65,6 @@ export const prompts = [
   { id: 'mov-best-picture', text: 'Name a Best Picture winner at the Oscars', where: `?i wdt:P166 wd:Q102427. ${film}`, min: 20 },
   { id: 'mov-marvel', text: 'Name a Marvel Cinematic Universe movie', where: `?i wdt:P179|wdt:P8345|wdt:P1434 wd:Q642878. ${film}`, min: 10 },
 
-  ...[...more, ...third].map(p => ({ titles: true, ...p })),
+  // `node scripts/build-data.mjs --drafts` takes the unfinished packs too.
+  ...[...more, ...third.filter(p => process.argv.includes('--drafts') || !unfinished.includes(p.id.split('-')[0]))].map(p => ({ titles: true, ...p })),
 ]
