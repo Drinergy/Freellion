@@ -45,8 +45,7 @@ update game.prompts p set body = v.body, look_alike = v.look_alike from (values
 with want (id, pack, body, look_alike, file) as (values
   ${rows(all.map(p => [p.id, p.pack, p.text, p.like, where.get(p.id) ?? 0]))}
 ), state as (
-  select w.*, p.id is not null as here,
-         p.id is not null and p.body = w.body and to_jsonb(p)->>'look_alike' is not distinct from w.look_alike as right_words
+  select w.*, p.id is not null and p.body = w.body and to_jsonb(p)->>'look_alike' is not distinct from w.look_alike as right_words
   from want w left join game.prompts p on p.id = w.id and p.live
 ), checks (sort, "check", expected, found, fix) as (
   select 0, 'All questions', count(*), (select count(*) from game.prompts where live), 'Look at the lines below' from state
