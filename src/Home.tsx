@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, logOut, type Challenge, type Profile, type Row } from './api'
 import { LogIn } from './App'
 import { SQUID } from './art'
+import { characterOf, type Creature } from './creatures'
 import { scene } from './scene'
 import { share } from './share'
 import { PACK_ART, Sprite } from './sprites'
@@ -9,7 +10,7 @@ import { zoneAt, ZONES } from './zones'
 
 const CROWN = ['y..y..y', 'yy.y.yy', 'yyyyyyy', 'yeyyyey']
 
-export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: string | null, challenge?: string) => void }) {
+export function Home({ profile, me, onStart }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
@@ -50,12 +51,12 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
       {profile.guest
         ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to hang your squid here and challenge friends." /></section>
         : <>
-          <Board />
+          <Board me={me} />
           <section>
             <div className="row">
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s like Family Feud. You dive deeper the rarer your answer.', location.origin))}>Invite friends</button>
               <button className="link" onClick={logOut}>Log out</button>
-              <DeleteAccount name={profile.name!} />
+              <DeleteAccount name={profile.name!} me={me} />
             </div>
             <p className="note" role="status">{invite}</p>
           </section>
@@ -65,7 +66,7 @@ export function Home({ profile, onStart }: { profile: Profile; onStart: (pack: s
   )
 }
 
-function DeleteAccount({ name }: { name: string }) {
+function DeleteAccount({ name, me }: { name: string; me: Creature }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -78,9 +79,9 @@ function DeleteAccount({ name }: { name: string }) {
     <>
       <button className="link" onClick={() => { setFailed(false); dialog.current!.showModal() }}>Delete my account</button>
       <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-text">
-        <div className="hanging"><Sprite art={SQUID} size={5} /></div>
+        <div className="hanging"><Sprite art={me.art} size={me.art[0].length > 20 ? 3 : 5} /></div>
         <h1 id="delete-title">Delete your account?</h1>
-        <p id="delete-text">{name}’s squid leaves the leaderboard. Your name, dives and answers will be gone for good.</p>
+        <p id="delete-text">{name} leaves the leaderboard. Your name, dives and answers will be gone for good.</p>
         {failed && <p className="hint" role="alert">Your account was not deleted. Check your connection and try again.</p>}
         {/* The safe button comes first, because the browser focuses the first one. */}
         <button className="big" disabled={busy} onClick={() => dialog.current!.close()}>Keep my account</button>
@@ -90,7 +91,7 @@ function DeleteAccount({ name }: { name: string }) {
   )
 }
 
-function Board() {
+function Board({ me }: { me: Creature }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [span, setSpan] = useState<'week' | 'all'>('week')
@@ -110,7 +111,7 @@ function Board() {
       {ranked.length > 0 && <ol className="ropes">{ranked.map((r, i) => (
         <li key={r.name} className={r.me ? 'me' : ''} data-zone={zoneAt(r[span]! * 10)} style={{ '--depth': r[span]! / 700 } as React.CSSProperties}>
           {i === 0 && <Sprite art={CROWN} size={3} />}
-          <Sprite art={SQUID} size={i === 0 ? 5 : 3} />
+          <Sprite art={(r.me ? me : characterOf(r.character)).art} size={i === 0 ? 5 : 3} />
           <span className="who">{r.name}{r.me && ' (you)'}</span>
           <b>{(r[span]! * 10).toLocaleString('en')} m</b>
           <span className="where">{ZONES[zoneAt(r[span]! * 10)].name}</span>

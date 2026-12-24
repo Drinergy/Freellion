@@ -6,7 +6,7 @@ const url = import.meta.env.VITE_SUPABASE_URL
 export const supabase = url ? createClient(url, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) : null
 
 export type Pack = { slug: string; name: string }
-export type Profile = { guest: boolean; name: string | null; packs: Pack[] }
+export type Profile = { guest: boolean; name: string | null; deepest: number; character: string; packs: Pack[] }
 export type Prompt = { pos: number; seconds: number; text: string; pack: string; score: number }
 export type Verdict =
   | { status: 'accepted'; label: string; tier: number; points: number; score: number }
@@ -15,7 +15,7 @@ export type Rejected = { id: number; body: string; status: 'rejected' | 'pending
 export type Step = { pos: number; text: string; label: string | null; tier: number | null; points: number; rejected: Rejected[] }
 export type Result = { score: number; pack: string | null; rival: { name: string; score: number } | null; steps: Step[] }
 export type Challenge = { name: string; score: number; mine: boolean; pack: string | null; taken: boolean }
-export type Row = { name: string; me: boolean; week: number | null; all: number | null; dives: number }
+export type Row = { name: string; me: boolean; character: string; week: number | null; all: number | null; dives: number }
 
 export const TIERS = ['Surface', 'Shoal', 'Twilight', 'Abyss', 'Freellion']
 
@@ -73,6 +73,7 @@ export function logInLocally(existing: boolean) {
 
 export async function logOut() {
   if (supabase) await supabase.auth.signOut()
+  localStorage.removeItem('character')
   for (const key of ['player', 'guest', 'dive', 'result']) sessionStorage.removeItem(key)
   location.reload()
 }
@@ -80,6 +81,7 @@ export async function logOut() {
 export const api = {
   profile: () => call<Profile>('my_profile'),
   setName: (p_name: string) => call<void>('set_name', { p_name }),
+  setCharacter: (p_name: string) => call<void>('set_character', { p_name }),
   async startDive(pack: string | null, challenge?: string) {
     await playAsGuest()
     return call<string>('start_dive', challenge ? { p_challenge: challenge } : pack ? { p_pack: pack } : {})

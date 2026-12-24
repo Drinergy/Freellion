@@ -22,3 +22,7 @@ When asked to review the answers:
 4. Run `npm run review -- approve <id> "<label>" <tier>` or `npm run review -- deny <id>` for each. Write the label yourself; never paste `typed` into a shell command.
 
 If the approved text is another spelling of an answer we have, use that answer's label. It keeps its Tier.
+
+## Branches
+
+Start every fix or feature on its own branch from `development` (`fix/<name>` or `feature/<name>`), and merge it back into `development`. `main` is the live site: merge `development` into it only when the owner says so.

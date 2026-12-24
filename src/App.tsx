@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, logIn, logInLocally, supabase, type Profile } from './api'
+import { CharacterPicker } from './Character'
+import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
 import { Home } from './Home'
 import { Result } from './Result'
@@ -22,6 +24,7 @@ type Screen = { at: 'home' } | { at: 'dive' | 'result'; dive: string }
 export function App() {
   const [user, setUser] = useState<string | null>(supabase ? null : '') // null until Supabase has checked for a session
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [me, setMe] = useState(scene.character())
   const [error, setError] = useState('')
   const [quiet, setQuiet] = useState(isMuted())
   const [screen, setScreen] = useState<Screen>(() => {
@@ -45,6 +48,16 @@ export function App() {
   useEffect(() => { scrollTo(0, 0) }, [screen]) // Home can be left while scrolled down. Braces matter: scrollTo returns a promise in new browsers
   useEffect(() => { if (user !== null) refresh() }, [user, refresh])
 
+  const play = (c: Creature) => { scene.setCharacter(c); setMe(c) }
+  // Only the first profile sets the character. A later, slower reply could be older than the player's last pick.
+  const loaded = !!profile
+  useEffect(() => { if (profile) play(characterOf(profile.character)) }, [loaded])
+  const pick = (c: Creature) => {
+    play(c)
+    setError('')
+    api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
+  }
+
   const home = () => { sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
   const starting = useRef(false)
   const start = async (pack: string | null, challenge?: string) => {
@@ -64,16 +77,19 @@ export function App() {
 
   return (
     <>
-      <button className="mute" role="switch" aria-label="Sound" title="Sound" aria-checked={!quiet} onClick={() => { setMuted(!quiet); setQuiet(!quiet); sound.tap() }}>
-        <Sprite art={quiet ? SOUND_OFF : SOUND_ON} size={2} />
-      </button>
+      <div className="icons">
+        {profile && screen.at !== 'dive' && <CharacterPicker me={me} deepest={profile.deepest} onOpen={refresh} onPick={pick} />}
+        <button className="icon mute" role="switch" aria-label="Sound" title="Sound" aria-checked={!quiet} onClick={() => { setMuted(!quiet); setQuiet(!quiet); sound.tap() }}>
+          <Sprite art={quiet ? SOUND_OFF : SOUND_ON} size={2} />
+        </button>
+      </div>
       <main>
         {error && <p className="error" role="alert">{error} {!profile && screen.at !== 'dive' && <button className="link" onClick={refresh}>Try again</button>}</p>}
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
           : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onHome={home} />
-          : <Home profile={profile} onStart={start} />}
+          : <Home profile={profile} me={me} onStart={start} />}
       </main>
     </>
   )
