@@ -68,6 +68,7 @@ function Met({ metres }: { metres: number }) {
         {met.map(c => <li key={c.name}><Sprite art={c.art} size={2} /><span>{c.name}</span></li>)}
         {next && <li className="unmet"><Sprite art={next.art} size={2} /><span>Someone at {next.depth.toLocaleString('en')} m</span></li>}
       </ul>
+      {met.length > 0 && <p className="note">You can play as anyone you’ve met. Change your character at the top right.</p>}
     </div>
   )
 }

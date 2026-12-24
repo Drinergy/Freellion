@@ -62,11 +62,14 @@ button.link[aria-pressed='true'] { background: var(--accent); color: var(--deep)
 :focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; }
 button.big:focus-visible { outline-color: var(--deep); outline-offset: -7px; }
 button.link[aria-pressed='true']:focus-visible { outline-color: var(--deep); }
-/* The box you see is smaller than the area you can tap. */
-.mute, .mute:hover { background: none; }
-.mute { position: absolute; top: max(.4rem, env(safe-area-inset-top)); right: max(.4rem, env(safe-area-inset-right)); z-index: 1; width: 2.75rem; padding: 0; display: grid; place-items: center; clip-path: none; }
-.mute .sprite { --step: 3px; box-sizing: content-box; padding: .4rem .3rem; background: var(--face); clip-path: var(--notch); }
-.mute:hover .sprite { background: color-mix(in oklab, var(--face), var(--edge) 45%); }
+/* The pixel font joins “fi” into something that reads as “A”. Every `font:` line would switch that back on. */
+* { font-variant-ligatures: none !important; }
+/* Top right on every screen. The box you see is smaller than the area you can tap. */
+.icons { position: absolute; top: max(.4rem, env(safe-area-inset-top)); right: max(.4rem, env(safe-area-inset-right)); z-index: 1; display: flex; }
+.icon, .icon:hover { background: none; }
+.icon { width: 2.75rem; padding: 0; display: grid; place-items: center; clip-path: none; }
+.icon .sprite { --step: 3px; box-sizing: border-box; width: 2rem; height: 2rem; padding: .3rem; background: var(--face); clip-path: var(--notch); }
+.icon:hover .sprite { background: color-mix(in oklab, var(--face), var(--edge) 45%); }
 
 .stack { display: grid; gap: 1rem; width: min(100%, 22rem); }
 label { display: grid; gap: .35rem; font-weight: 700; }
@@ -211,6 +214,18 @@ dialog .big { margin-top: .5rem; }
 .danger { background: #6b1f22; }
 .danger:hover { background: #8f2a2e; }
 button:disabled { opacity: .6; cursor: default; }
+.ropes .sprite { max-width: 100%; height: auto; }
+.cast { padding-top: 1.75rem; width: min(100% - 1.5rem, 32rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+.cast ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .5rem; }
+.cast li button { width: 100%; height: 100%; padding: .5rem .3rem; display: grid; justify-items: center; align-content: center; gap: .4rem; font-size: .9375rem; }
+.cast li button > span { display: block; }
+.cast li button > span::first-letter { text-transform: uppercase; }
+.cast li .sprite { box-sizing: border-box; width: 100%; height: 3rem; padding: .3rem; }
+.cast li button:enabled .sprite, .icon:not(.mute) .sprite { background: color-mix(in oklab, var(--edge), white 15%); }
+.icon:not(.mute):hover .sprite { background: color-mix(in oklab, var(--edge), white 40%); }
+.cast li button[aria-pressed='true'] { background: var(--accent); color: var(--deep); }
+.cast li button:disabled { opacity: 1; color: var(--soft); background: none; }
+.cast li button:disabled .sprite { filter: grayscale(1) brightness(.35); }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: drop .35s steps(7); } }
 @keyframes drop { from { translate: 0 -3rem; opacity: 0; } }
 .page table { border-collapse: collapse; width: 100%; text-align: left; }

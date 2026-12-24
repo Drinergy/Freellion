@@ -1,6 +1,7 @@
 import { test, after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { openDb, rpc } from '../dev/local-db.mjs'
+import { CHARACTERS } from '../src/creatures.ts'
 
 const ANA = '00000000-0000-0000-0000-00000000000a'
 const BEN = '00000000-0000-0000-0000-00000000000b'
@@ -218,6 +219,33 @@ test('names are unique, and nobody can start endless dives', async () => {
   for (let i = 0; i < 60; i++) await guest('start_dive')
   await assert.rejects(guest('start_dive'), /lot of dives/)
   await db.query('delete from auth.users where id = $1', [EVE])
+})
+
+test('the profile knows the deepest dive, even one left early', async () => {
+  const CAT = '00000000-0000-0000-0000-00000000000c', cat = (fn, args) => rpc(db, 'authenticated', CAT, fn, args, true)
+  assert.equal((await cat('my_profile')).deepest, 0)
+  let deepest
+  for (const guess of ['Laksa', 'Ramen']) { // the second dive is shallower
+    const dive = await cat('start_dive', { p_pack: 'food' })
+    const { pos } = await cat('next_prompt', { p_dive: dive })
+    const { score } = await cat('submit_answer', { p_dive: dive, p_pos: pos, p_text: guess })
+    deepest ??= score * 10 // not a fixed number: Drift can lower Laksa on one Prompt
+    assert.equal((await cat('my_profile')).deepest, deepest)
+  }
+})
+
+test('a character is saved once met, and others see it', async () => {
+  for (const c of CHARACTERS) assert.equal((await db.query('select game.lives_at($1) d', [c.name])).rows[0].d, c.depth, c.name)
+  const CAT = '00000000-0000-0000-0000-00000000000c', cat = as(CAT)
+  assert.equal((await cat('my_profile')).character, 'the squid')
+  await cat('set_character', { p_name: 'a manta ray' }) // Cat reached at least 800 m above
+  assert.equal((await cat('my_profile')).character, 'a manta ray')
+  for (const name of ['a moon jelly', 'a unicorn']) await assert.rejects(cat('set_character', { p_name: name }), /not met/)
+  await assert.rejects(rpc(db, 'anon', null, 'set_character', { p_name: 'the squid' }), /permission denied/)
+  await cat('set_name', { p_name: 'Cat' })
+  assert.deepEqual((await ana('leaderboard')).map(r => [r.name, r.character]), [['Ana', 'the squid'], ['Ben', 'the squid'], ['Cat', 'a manta ray']])
+  await cat('delete_account')
+  assert.equal((await db.query('select 1 from game.characters')).rows.length, 0)
 })
 
 test('the leaderboard shows best dives', async () => {
