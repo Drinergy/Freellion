@@ -74,8 +74,8 @@ Every Themed Pack grows to 30 Prompts, 270 in total. In one pack a player gets 4
 **Look-alike Prompts**
 - Each Prompt can carry the name of the look-alike set it belongs to. Most carry none. The sets are: songs by an artist, movies by an actor or director, cities in a country, countries on a continent, food of a country, and games in a series.
 - This needs a new optional column on the prompts table, and the function that loads a Prompt reads it. Migrations that have shipped are not edited; this is a new one.
-- Starting a Dive still takes the least-seen Prompts first. Among Prompts seen equally often, it takes from each set in proportion to its size, so that one set does not pile up at the end of a pack.
-- It then orders the 7 so that no two from one set touch. If the 7 make that impossible, they may touch. "Nothing repeats before all are seen" wins over "look-alikes stay apart".
+- Starting a Dive still takes the least-seen Prompts first. It takes at most 4 from one set while there are others, so a set's unseen Prompts may wait for the next Dive. Among Prompts seen equally often, it takes from each set in proportion to its size.
+- It then orders the 7 so that no two from one set touch. If the 7 make that impossible, they may touch. "Look-alikes stay apart" wins over "nothing repeats before all are seen". It was the other way round at first, but then players who had seen the old Music Prompts got songs one after another in more than half of their Dives.
 - A Challenge copies the original Dive's Prompts and order, as it does now.
 - The functions the browser calls keep their names, inputs and replies. The browser code does not change.
 
@@ -92,7 +92,7 @@ A good test plays the game the way the browser does, through the public database
 
 There is one seam, and it already exists: the real migrations and seed loaded into an in-memory database.
 
-- **Starting a Dive.** Prior art: the test that no Prompt repeats before all are seen. New checks: over many Dives, no two Look-alike Prompts touch when that is possible; a Dive still starts when every Prompt is from one set; a full pack is still seen before anything repeats.
+- **Starting a Dive.** Prior art: the test that no Prompt repeats before all are seen. New checks: over many Dives, no two Look-alike Prompts touch when that is possible; a Dive still starts when every Prompt is from one set; for a new player, a full pack is still seen before anything repeats.
 - **The data.** Prior art: the test that everyday spellings find the real answers. New checks: 30 Prompts in every pack, at least 15 answers and all five Tiers in each, no more than 17 about one person in Music and Movies, and an everyday answer for each new Prompt found in the expected place. Wrong-meaning answers, such as "Carbonara" for pasta, are refused.
 - **The live SQL.** Prior art: the test that an older local game gets each new file once and keeps its Dives. New check: on a database with the current game, a finished Dive and an approved answer, running every part twice changes none of them.
 - Because picking is random, a check must hold for every possible pick or be repeated enough to be reliable. A test that sometimes fails is not accepted.

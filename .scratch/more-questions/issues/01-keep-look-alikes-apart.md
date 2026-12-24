@@ -6,13 +6,13 @@ Spec: `../spec.md`
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A Prompt can carry the name of its look-alike set, and most carry none. This comes in a new migration; shipped migrations are not edited.
-- [ ] The current Look-alike Prompts are in their sets: songs by an artist, movies by an actor or director, and games in a series.
-- [ ] Over many Dives, no two from one set touch when the 7 Prompts allow it.
-- [ ] A Dive still starts when all its Prompts are from one set.
-- [ ] Nothing repeats before every Prompt has been seen, in one pack and in Infinite.
-- [ ] A Challenge still has the same 7 Prompts in the same order as the original Dive.
-- [ ] The functions the browser calls keep their names, inputs and replies.
-- [ ] The tests give the same result on every run.
+- [x] A Prompt can carry the name of its look-alike set, and most carry none. This comes in a new migration; shipped migrations are not edited.
+- [x] The current Look-alike Prompts are in their sets: songs by an artist, movies by an actor or director, and games in a series.
+- [x] Over many Dives, no two from one set touch when the 7 Prompts allow it.
+- [x] A Dive still starts when all its Prompts are from one set.
+- [x] For a new player, nothing repeats before every Prompt has been seen, in one pack and in Infinite. (After the review, the limit of 4 look-alikes in a Dive comes first.)
+- [x] A Challenge still has the same 7 Prompts in the same order as the original Dive.
+- [x] The functions the browser calls keep their names, inputs and replies.
+- [x] The tests give the same result on every run.
