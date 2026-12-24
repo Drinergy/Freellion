@@ -1,4 +1,5 @@
 import { ANGLER, BLUE_WHALE, BOAT, COLORS, FISH, GOLDFISH, GOLD_ANGLER, JELLY, LANTERN, PINK, SQUID, WRECK } from './art'
+import { beforeDiver, behindDiver, flip, shake, startBurst, stepBurst } from './burst'
 import { characterOf, CREATURES, type Creature } from './creatures'
 import { sound } from './sound'
 import { FLOOR, zoneAt, zoneEnd, ZONES } from './zones'
@@ -39,6 +40,7 @@ export const scene = {
     document.documentElement.dataset.zone = String(zone)
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', ZONES[zone].water[1])
   },
+  burst: startBurst,
   light: (share: number) => { target.light = share },
   // On Home the squid swims toward the mouse and squirts ink when poked.
   play: (on: boolean) => { target.playful = on },
@@ -111,7 +113,8 @@ export function startScene(canvas: HTMLCanvasElement) {
     const dt = Math.min((now - last) / 1000, 0.1)
     last = now
     const t = still.matches ? 0 : now / 1000
-    depth += still.matches ? target.depth - depth : (target.depth - depth) * Math.min(1, dt * 1.6)
+    const burst = stepBurst(dt, target.playful || still.matches), big = burst?.size ?? 1
+    depth += still.matches ? target.depth - depth : (target.depth - depth) * Math.min(1, dt * 1.6 * (burst?.rush ?? 1))
     under += ((target.playful ? 0 : 60) - under) * (still.matches ? 1 : Math.min(1, dt * 2)) // a dive starts just below the waves
     if (meter) meter.textContent = Math.round(Math.abs(target.depth - depth) < 10 ? target.depth : depth).toLocaleString('en')
     light += (target.light - light) * Math.min(1, dt * 6)
@@ -124,7 +127,7 @@ export function startScene(canvas: HTMLCanvasElement) {
     const pull = target.playful && !still.matches ? 1 : 0
     ox += (mx * pull - ox) * Math.min(1, dt * 2.5)
     oy += (my * pull - oy) * Math.min(1, dt * 2.5)
-    const qx = sx + Math.round(ox), qy = sy + Math.round(oy) // the squid itself; the sea stays put
+    const qx = sx + Math.round(ox), qy = burst ? Math.min(sy + Math.round(oy + burst.lift), Math.max(sy, V - 14 * (big + 1))) : sy + Math.round(oy) // the squid itself; the sea stays put
     const line = Math.round(V * (wide ? 0.17 : 0.14)) // where the waterline sits before a dive, clear of the text
     const top = Math.round(depth + under) - line // world row at the top of the screen; the sea starts at 0
     const at = sy - line + under // zones, creatures and the floor arrive when the squid does, not the top of the screen
@@ -241,8 +244,8 @@ export function startScene(canvas: HTMLCanvasElement) {
     const gloom = ZONES[zone].gloom + ((ZONES[zone + 1]?.gloom ?? 0.8) - ZONES[zone].gloom) * into
     // Squids hold the lantern out on an arm. Everyone else lets it hang below.
     const half = hero.art.length >> 1, arm = hero.art.length === SQUID.length
-    const lx = arm ? qx + 11 : qx, ly = arm ? qy + 13 : qy + half + 9
-    const reach = (22 + light * Math.min(W, H) * 0.42) * (1 + Math.sin(t * 5) * 0.015)
+    const lx = arm ? qx + 11 * big : qx, ly = arm ? qy + 13 * big : qy + half * big + 9
+    const reach = (22 + light * Math.min(W, H) * 0.42) * (burst?.light ?? 1) * (1 + Math.sin(t * 5) * 0.015)
     dg.globalCompositeOperation = 'source-over'
     dg.clearRect(0, 0, W, H)
     dg.fillStyle = `rgba(2,7,12,${gloom})`
@@ -283,10 +286,18 @@ export function startScene(canvas: HTMLCanvasElement) {
     ink = ink.filter(p => (p.age += dt) < 1.8)
     g.fillStyle = COLORS.s
     for (const p of ink) disc(g, p.x += p.vx * dt * (1.8 - p.age), p.y += p.vy * dt * (1.8 - p.age), 3.5 - p.age * 1.9)
-    if (!arm) { g.fillStyle = COLORS.o; g.fillRect(qx, qy + bob, 1, half + 6) } // the cord, behind the body
-    draw(hero.art, qx - (hero.art[0].length >> 1), qy - half + bob, t * 4, 12)
-    if (arm) { g.fillStyle = hero.art === SQUID ? COLORS.b : COLORS.o; g.fillRect(qx + 5, qy + 7 + bob, 5, 1) }
+    const pen = { g, W, H, x: qx, y: qy + bob, art: hero.art, draw, dim: (x: number, y = 0) => (wide ? x > W * 0.4 : y > V * 0.42) ? 1 : 0.45 } // faint behind the words
+    if (burst) behindDiver(pen)
+    if (!arm) { g.fillStyle = COLORS.o; g.fillRect(qx, qy + bob, 1, half * big + 6) } // the cord, behind the body
+    if (big > 1) flip(g, hero.art, qx, qy - half * big + bob, big, burst!.turn)
+    else draw(hero.art, qx - (hero.art[0].length >> 1), qy - half + bob, t * 4, 12)
+    if (arm) { g.fillStyle = hero.art === SQUID ? COLORS.b : COLORS.o; g.fillRect(big > 1 ? qx : qx + 5, qy + 7 * big + bob, big > 1 ? 10 * big : 5, big) }
     draw(LANTERN, lx - 2, ly - 5 + bob)
+    if (burst) {
+      beforeDiver(pen)
+      const [dx, dy] = shake()
+      if (dx || dy) g.drawImage(canvas, dx, dy)
+    }
   }
   requestAnimationFrame(frame) // the browser pauses this while the tab is hidden
 }
