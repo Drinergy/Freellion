@@ -19,6 +19,8 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
   const [error, setError] = useState('')
   const busy = useRef(false)
   const input = useRef<HTMLInputElement>(null)
+  const gone = useRef(false) // replies that arrive after leaving must not move the sea or change the screen
+  useEffect(() => () => { gone.current = true }, [])
 
   const next = useCallback(async () => {
     if (busy.current) return
@@ -26,6 +28,7 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     setError('')
     try {
       const p = await api.nextPrompt(dive)
+      if (gone.current) return
       if (!p) return onDone()
       setPrompt(p)
       setScore(p.score)
@@ -56,6 +59,7 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     busy.current = true
     // If this call is lost, the server closes the prompt by its own clock.
     const v = await api.endPrompt(dive, pos).catch(() => null)
+    if (gone.current) return
     busy.current = false
     if (v) return accept(v, v.label) // it was accepted, but the reply got lost
     sound.timeout()
@@ -85,6 +89,7 @@ export function Dive({ dive, onDone, onLeave }: { dive: string; onDone: () => vo
     setError('')
     try {
       const v = await api.submit(dive, prompt.pos, typed)
+      if (gone.current) return
       if (v.status === 'accepted') {
         accept(v, typed)
       } else if (v.status === 'late') {

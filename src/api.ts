@@ -22,6 +22,7 @@ export const TIERS = ['Surface', 'Shoal', 'Twilight', 'Abyss', 'Freellion']
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   if (supabase) {
     const { data, error } = await supabase.rpc(fn, args)
+    if (error?.code === '23503') await logOut() // this account was deleted on another device
     if (error) throw new Error(error.message)
     return data
   }
