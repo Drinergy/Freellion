@@ -39,7 +39,7 @@ update game.prompts p set body = v.body, look_alike = v.look_alike from (values
 
   return [
     part('database update', migrations.join('\n') + update),
-    ...loads.map((l, i) => part(`new questions, ${i + 1} of ${loads.length}`, l.map(p => p.line).join('\n'))),
+    ...loads.map((l, i) => part(`new Prompts, ${i + 1} of ${loads.length}`, l.map(p => p.line).join('\n'))),
     `-- Freellion: is everything loaded? This only reads. Every line should say OK.
 -- to_jsonb, because the look_alike column is not there before ${file(0)}.
 with want (id, pack, body, look_alike, file) as (values
@@ -48,7 +48,7 @@ with want (id, pack, body, look_alike, file) as (values
   select w.*, p.id is not null and p.body = w.body and to_jsonb(p)->>'look_alike' is not distinct from w.look_alike as right_words
   from want w left join game.prompts p on p.id = w.id and p.live
 ), checks (sort, "check", expected, found, fix) as (
-  select 0, 'All questions', count(*), (select count(*) from game.prompts where live), 'Look at the lines below' from state
+  select 0, 'All Prompts', count(*), (select count(*) from game.prompts where live), 'Look at the lines below' from state
   union all
   select k.sort, 'Pack: ' || k.name, count(*), (select count(*) from game.prompts p where p.live and p.pack = k.slug), 'Look at the lines below'
   from state s join game.packs k on k.slug = s.pack group by k.sort, k.name, k.slug
@@ -56,7 +56,7 @@ with want (id, pack, body, look_alike, file) as (values
   select 100, 'Look-alike set: ' || look_alike, count(*), count(*) filter (where right_words), 'Look at the lines below'
   from state where look_alike is not null group by look_alike
   union all
-  select 200 + file, case file when 0 then 'Older questions, with the new wording' else 'Questions from ' || file + ${first} || '.sql' end,
+  select 200 + file, case file when 0 then 'Older Prompts, with the new wording' else 'Prompts from ' || file + ${first} || '.sql' end,
          count(*), count(*) filter (where right_words), 'Run ' || file + ${first} || '.sql again'
   from state group by file
 )

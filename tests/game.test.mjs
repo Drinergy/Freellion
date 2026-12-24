@@ -269,8 +269,8 @@ test('look-alike prompts stay apart, and nothing repeats before all are seen', a
   const db = await openDb()
   t.after(() => db.close())
   const sets = new Map()
-  const fill = async (pack, like, n) => {
-    for (let i = 0; i < n; i++) {
+  const fill = async (pack, like, n, from = 0) => {
+    for (let i = from; i < n; i++) {
       const text = `${pack} ${like} ${i}`
       sets.set(text, like)
       await db.query('select game.load_prompt($1)', [JSON.stringify({ id: text, pack, text, like, answers })])
@@ -281,12 +281,14 @@ test('look-alike prompts stay apart, and nothing repeats before all are seen', a
     const id = `00000000-0000-0000-0000-${String(++players).padStart(12, '0')}`
     return (fn, args) => rpc(db, 'authenticated', id, fn, args, true)
   }
-  // Plays one Dive and gives its Prompts in order. Two of one set may touch only when more than 4 of the 7 are from it.
+  // Plays one Dive and gives its Prompts in order. A pack that has enough others gives at most 4 of one set, and they never touch.
   const dive = async (who, pack) => {
     const texts = (await play(who, await who('start_dive', pack && { p_pack: pack }), 'ramen')).steps.map(s => s.text)
     const likes = texts.map(x => sets.get(x))
-    const most = Math.max(...likes.map(l => l ? likes.filter(x => x === l).length : 0))
-    if (most <= 4) assert.ok(!likes.some((l, i) => l && l === likes[i + 1]), `these touch: ${texts}`)
+    if (pack !== 'movies') {
+      assert.ok(likes.every(l => !l || likes.filter(x => x === l).length <= 4), `more than 4 of one set: ${texts}`)
+      assert.ok(!likes.some((l, i) => l && l === likes[i + 1]), `these touch: ${texts}`)
+    }
     return texts
   }
 
@@ -297,8 +299,7 @@ test('look-alike prompts stay apart, and nothing repeats before all are seen', a
     const who = newPlayer(), seen = []
     for (let d = 0; d < 4; d++) {
       const texts = await dive(who, 'food'), songs = texts.filter(x => sets.get(x)).length
-      assert.ok(songs >= 3 && songs <= 5, `${songs} songs in dive ${d + 1}`)
-      if (d === 0) assert.ok(songs <= 4, 'a first dive can always keep them apart')
+      assert.ok(songs >= 3, `${songs} songs in dive ${d + 1}`)
       seen.push(...texts)
     }
     assert.equal(new Set(seen).size, 28)
@@ -306,16 +307,33 @@ test('look-alike prompts stay apart, and nothing repeats before all are seen', a
     assert.equal(new Set(seen).size, 30, 'the last two come before any repeat')
   }
 
+  // Players who saw a pack of 12 before it grew to 30 have mostly songs left. Older Prompts fill in, so the songs stay apart.
+  await db.query("insert into game.packs values ('music', 'Music', 4)")
+  await fill('music', 'song', 5)
+  await fill('music', undefined, 7)
+  const veterans = []
+  for (let i = 0; i < 10; i++) {
+    const who = newPlayer(), seen = [...await dive(who, 'music'), ...await dive(who, 'music')]
+    assert.equal(new Set(seen).size, 12)
+    veterans.push([who, seen])
+  }
+  await fill('music', 'song', 17, 5)
+  await fill('music', undefined, 13, 7)
+  for (const [who, seen] of veterans) {
+    for (let d = 0; d < 3; d++) seen.push(...await dive(who, 'music'))
+    assert.equal(new Set(seen).size, 30, 'the limit does not hold new Prompts back for long')
+  }
+
   // A pack that is one set still gives 7.
   await fill('movies', 'film-person', 8)
   assert.equal(new Set(await dive(newPlayer(), 'movies')).size, 7)
 
-  // 42 Prompts in Infinite are 6 Dives without a repeat.
+  // 72 Prompts in Infinite are 10 Dives without a repeat.
   await fill('geography', 'city', 2)
   await fill('geography', 'continent', 2)
   for (let i = 0; i < 5; i++) {
     const who = newPlayer(), seen = []
-    for (let d = 0; d < 6; d++) seen.push(...await dive(who))
-    assert.equal(new Set(seen).size, 42)
+    for (let d = 0; d < 10; d++) seen.push(...await dive(who))
+    assert.equal(new Set(seen).size, 70)
   }
 })

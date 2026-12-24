@@ -20,7 +20,6 @@ const cases = [
 // `refused`: guesses that do not belong. Every new Prompt needs at least one everyday answer.
 const packs = {
   food: {
-    count: 30,
     sets: { 'food-country': 'food-chinese food-indian food-italian food-japanese food-korean food-mexican' },
     everyday: [
       ['food-pasta', 'penne', 'Penne', 0],
@@ -49,7 +48,6 @@ const packs = {
   },
 
   geography: {
-    count: 30,
     sets: { city: 'geo-china geo-france geo-germany geo-italy geo-japan geo-uk-city geo-us-city', continent: 'geo-africa geo-americas geo-asia geo-europe' },
     everyday: [
       ['geo-africa', 'egypt', 'Egypt', 0], ['geo-africa', 'ivory coast', 'Ivory Coast', 2], ['geo-africa', 'lesotho', 'Lesotho', 4],
@@ -78,7 +76,6 @@ const packs = {
   },
 
   movies: {
-    count: 30,
     sets: { 'film-person': 'mov-burton mov-chan mov-cruise mov-deniro mov-depp mov-dicaprio mov-hanks mov-hitchcock mov-jackson mov-nolan mov-pitt mov-sandler mov-scorsese mov-smith mov-spielberg mov-streep mov-tarantino' },
     everyday: [
       ['mov-cruise', 'top gun', 'Top Gun', 0], ['mov-cruise', 'mission impossible 4', 'Mission: Impossible – Ghost Protocol', 1],
@@ -95,19 +92,18 @@ const packs = {
       ['mov-bond', 'skyfall', 'Skyfall', 0], ['mov-bond', 'license to kill', 'Licence to Kill', 3],
       ['mov-dc', 'dark knight', 'The Dark Knight', 0], ['mov-dc', 'batman vs superman', 'Batman v Superman: Dawn of Justice', 1],
       ['mov-christmas', 'grinch', 'The Grinch', 0], ['mov-christmas', 'die hard', 'Die Hard', 1],
-      ['mov-horror', 'conjuring', 'The Conjuring', 0], ['mov-horror', 'chucky', "Child's Play", 1],
+      ['mov-horror', 'conjuring', 'The Conjuring', 0], ['mov-horror', 'chucky', "Child's Play", 1], ['mov-horror', 'saw 5', 'Saw V', 2],
       ['mov-animated', 'finding nemo', 'Finding Nemo', 0], ['mov-animated', 'spirited away', 'Spirited Away', 1],
       ['mov-musical', 'les mis', 'Les Misérables', 0], ['mov-musical', 'singing in the rain', "Singin' in the Rain", 1],
       ['mov-romcom', 'crazy rich asians', 'Crazy Rich Asians', 0], ['mov-romcom', 'bridget jones', "Bridget Jones's Diary", 1],
     ],
     refused: [
-      ['mov-burton', 'The Nightmare Before Christmas'], ['mov-disney', 'Toy Story'], ['mov-dreamworks', 'Minions'], ['mov-dc', 'Iron Man'],
+      ['mov-burton', 'The Nightmare Before Christmas'], ['mov-disney', 'Toy Story'], ['mov-disney', 'Frozen 3'], ['mov-dreamworks', 'Minions'], ['mov-dc', 'Iron Man'],
       ['mov-christmas', 'Eyes Wide Shut'], ['mov-horror', 'Toy Story'], ['mov-musical', 'Bohemian Rhapsody'], ['mov-smith', 'The Karate Kid'],
     ],
   },
 
   music: {
-    count: 30,
     sets: { song: 'mus-abba mus-adele mus-beatles mus-beyonce mus-bieber mus-bts mus-coldplay mus-eilish mus-eminem mus-gaga mus-grande mus-jackson mus-mars mus-queen mus-rihanna mus-sheeran mus-swift' },
     everyday: [
       ['mus-sheeran', 'shape of you', 'Shape of You', 0], ['mus-sheeran', 'a team', 'The A Team', 1],
@@ -136,7 +132,6 @@ const packs = {
   },
 
   animals: {
-    count: 30,
     sets: {},
     everyday: [
       ['ani-mammal', 'dog', 'Dog', 0], ['ani-mammal', 'carabao', 'Water buffalo', 1], ['ani-mammal', 'orca', 'Killer whale', 1],
@@ -146,7 +141,7 @@ const packs = {
       ['ani-marsupial', 'kangaroo', 'Kangaroo', 0], ['ani-marsupial', 'tasmanian devil', 'Tasmanian devil', 1],
       ['ani-lizard', 'gecko', 'Gecko', 0], ['ani-lizard', 'bayawak', 'Monitor lizard', 1],
       ['ani-turtle', 'pawikan', 'Sea turtle', 0], ['ani-turtle', 'leatherback', 'Leatherback sea turtle', 1],
-      ['ani-arachnid', 'tarantula', 'Tarantula', 0], ['ani-arachnid', 'garapata', 'Tick', 1],
+      ['ani-arachnid', 'tarantula', 'Tarantula', 0], ['ani-arachnid', 'garapata', 'Tick', 1], ['ani-arachnid', 'vinegaroon', 'Whip scorpion', 3],
       ['ani-butterfly', 'monarch', 'Monarch butterfly', 0], ['ani-butterfly', 'atlas moth', 'Atlas moth', 1],
       ['ani-raptor', 'agila', 'Eagle', 0], ['ani-raptor', 'haribon', 'Philippine eagle', 1],
       ['ani-owl', 'snowy', 'Snowy owl', 0], ['ani-owl', 'great horned', 'Great horned owl', 1],
@@ -165,7 +160,6 @@ const packs = {
   },
 
   sports: {
-    count: 30,
     sets: {},
     everyday: [
       ['spo-golfer', 'tiger woods', 'Tiger Woods', 0], ['spo-golfer', 'mickelson', 'Phil Mickelson', 1],
@@ -196,7 +190,6 @@ const packs = {
   },
 
   games: {
-    count: 30,
     sets: { 'game-series': 'vid-assassin vid-cod vid-final-fantasy vid-kirby vid-mario vid-pokemon-game vid-resident-evil vid-sonic vid-zelda' },
     everyday: [
       ['vid-sonic', 'sonic 2', 'Sonic the Hedgehog 2', 1], ['vid-sonic', 'sonic mania', 'Sonic Mania', 0],
@@ -205,10 +198,10 @@ const packs = {
       ['vid-assassin', 'black flag', "Assassin's Creed IV: Black Flag", 0], ['vid-assassin', 'unity', "Assassin's Creed Unity", 1],
       ['vid-kirby', 'forgotten land', 'Kirby and the Forgotten Land', 0], ['vid-kirby', 'air ride', 'Kirby Air Ride', 1],
       ['vid-pokemon-game', 'pokemon red', 'Pokémon Red and Blue', 0], ['vid-pokemon-game', 'emerald', 'Pokémon Emerald', 1],
-      ['vid-racing', 'nfs', 'Need for Speed', 0], ['vid-racing', 'forza', 'Forza Horizon', 1],
+      ['vid-racing', 'nfs', 'Need for Speed', 0], ['vid-racing', 'forza', 'Forza Horizon', 1], ['vid-racing', 'f1 2012', 'F1 2012', 2],
       ['vid-rpg', 'skyrim', 'The Elder Scrolls V: Skyrim', 0], ['vid-rpg', 'witcher 3', 'The Witcher 3: Wild Hunt', 1],
       ['vid-platformer', 'super mario', 'Super Mario Bros.', 0], ['vid-platformer', 'hollow knight', 'Hollow Knight', 1],
-      ['vid-strategy', 'coc', 'Clash of Clans', 0], ['vid-strategy', 'civ 6', 'Civilization VI', 1],
+      ['vid-strategy', 'coc', 'Clash of Clans', 0], ['vid-strategy', 'civ 6', 'Civilization VI', 1], ['vid-strategy', 'civ 5', 'Civilization V', 2],
       ['vid-puzzle', 'candy crush', 'Candy Crush Saga', 0], ['vid-puzzle', 'bejeweled', 'Bejeweled', 1],
       ['vid-sports', '2k', 'NBA 2K', 0], ['vid-sports', 'pes', 'Pro Evolution Soccer', 1],
       ['vid-lol', 'yasuo', 'Yasuo', 0], ['vid-lol', 'mundo', 'Dr. Mundo', 2],
@@ -219,13 +212,12 @@ const packs = {
       ['vid-mobile', 'ml', 'Mobile Legends: Bang Bang', 0], ['vid-mobile', 'pokemon go', 'Pokémon Go', 1],
     ],
     refused: [
-      ['vid-lol', 'Pudge'], ['vid-dota', 'Yasuo'], ['vid-valorant', 'Tracer'], ['vid-minecraft', 'Steve'], ['vid-street-fighter', 'Scorpion'],
+      ['vid-lol', 'Pudge'], ['vid-dota', 'Yasuo'], ['vid-valorant', 'Tracer'], ['vid-minecraft', 'Steve'], ['vid-street-fighter', 'Scorpion'], ['vid-street-fighter', 'Tifa'],
       ['vid-mobile', 'Elden Ring'], ['vid-racing', 'Tekken'], ['vid-rpg', 'FarmVille'], ['vid-puzzle', 'Poppy Playtime'], ['vid-sonic', 'Mario Kart'],
     ],
   },
 
   science: {
-    count: 30,
     sets: {},
     everyday: [
       ['sci-mathematician', 'pythagoras', 'Pythagoras', 0], ['sci-mathematician', 'nash', 'John Nash', 1],
@@ -248,7 +240,7 @@ const packs = {
       ['sci-particle', 'electron', 'Electron', 0], ['sci-particle', 'god particle', 'Higgs boson', 1],
     ],
     refused: [
-      ['sci-mathematician', 'Leonardo da Vinci'], ['sci-chemist', 'Dolph Lundgren'], ['sci-star', 'Red giant'],
+      ['sci-mathematician', 'Leonardo da Vinci'], ['sci-mathematician', 'Albert Einstein'], ['sci-chemist', 'Dolph Lundgren'], ['sci-star', 'Red giant'],
       ['sci-spacecraft', 'Millennium Falcon'], ['sci-medicine', 'Cocaine'], ['sci-medicine', 'Antibiotic'], ['sci-compound', 'Oxygen'],
       ['sci-compound', 'Ozone'], ['sci-field', 'History'], ['sci-rock', 'Quartz'], ['sci-tree', 'Quercus robur'], ['sci-flower', 'Asteraceae'],
       ['sci-alloy', 'Gold'], ['sci-bacteria', 'Bacteria'], ['sci-bacteria', 'Malaria'], ['sci-bacteria', 'Bacillota'],
@@ -256,7 +248,6 @@ const packs = {
   },
 
   brands: {
-    count: 30,
     sets: {},
     everyday: [
       ['bra-makeup', 'loreal', "L'Oréal", 0], ['bra-makeup', 'fenty', 'Fenty Beauty', 1],
@@ -269,7 +260,7 @@ const packs = {
       ['bra-camera', 'canon', 'Canon', 0], ['bra-camera', 'go pro', 'GoPro', 1],
       ['bra-hygiene', 'head and shoulders', 'Head & Shoulders', 0], ['bra-hygiene', 'pantene', 'Pantene', 1],
       ['bra-chips', 'lays', "Lay's", 0], ['bra-chips', 'v cut', 'V-Cut', 1],
-      ['bra-cereal', 'fruit loops', 'Froot Loops', 0], ['bra-cereal', 'captain crunch', "Cap'n Crunch", 1],
+      ['bra-cereal', 'fruit loops', 'Froot Loops', 0], ['bra-cereal', 'captain crunch', "Cap'n Crunch", 1], ['bra-cereal', 'kelloggs', "Kellogg's", 1], ['bra-cereal', 'granola', 'Granola', 1],
       ['bra-icecream', 'dq', 'Dairy Queen', 0], ['bra-icecream', 'ben and jerrys', "Ben & Jerry's", 1],
       ['bra-coffee', 'dunkin', "Dunkin' Donuts", 0], ['bra-coffee', 'coffee bean', 'The Coffee Bean & Tea Leaf', 1],
       ['bra-streaming', 'disney plus', 'Disney+', 0], ['bra-streaming', 'hbo', 'HBO Max', 1],
@@ -281,7 +272,7 @@ const packs = {
     ],
     refused: [
       ['bra-makeup', 'Unilever'], ['bra-bank', 'Investment banking'], ['bra-store', 'Verizon'], ['bra-hotel', 'Airbnb'], ['bra-hotel', 'Imperial Hotel'],
-      ['bra-motorcycle', 'Volkswagen Group'], ['bra-cereal', 'Muesli'], ['bra-cereal', 'Granola'], ['bra-icecream', 'Vanilla'],
+      ['bra-motorcycle', 'Volkswagen Group'], ['bra-icecream', 'Vanilla'],
       ['bra-coffee', 'Danone'], ['bra-coffee', 'Latte'], ['bra-streaming', 'Google Stadia'], ['bra-spirit', 'Red Horse'],
       ['bra-appliance', 'ABS-CBN Corporation'], ['bra-noodles', 'Ramen'],
     ],
@@ -293,9 +284,9 @@ test('the real answers load, and everyday spellings find them', async () => {
   const { rows: thin } = await db.query(`select p.id, count(a.id)::int n, count(distinct a.tier)::int tiers from game.prompts p left join game.answers a on a.prompt_id = p.id
     group by p.id having count(a.id) < 15 or count(distinct a.tier) < 5`)
   assert.deepEqual(thin, [], 'every prompt has at least 15 answers and all five Tiers')
-  for (const [pack, { count, sets, everyday, refused }] of Object.entries(packs)) {
+  for (const [pack, { sets, everyday, refused }] of Object.entries(packs)) {
     const { rows } = await db.query('select id, look_alike from game.prompts where pack = $1 order by id', [pack])
-    assert.equal(rows.length, count, `Prompts in ${pack}`)
+    assert.equal(rows.length, 30, `Prompts in ${pack}`)
     const alike = rows.filter(r => r.look_alike)
     assert.deepEqual(Object.fromEntries(alike.map(r => [r.look_alike, alike.filter(x => x.look_alike === r.look_alike).map(x => x.id).join(' ')])), sets)
     const got = []
@@ -312,7 +303,7 @@ test('the real answers load, and everyday spellings find them', async () => {
     where pack in ('movies', 'music') and body ~ '^Name a (song by|movie with|movie directed by) ' group by pack order by pack`)
   assert.deepEqual(stars.map(r => r.pack), ['movies', 'music'])
   for (const { pack, n } of stars) assert.ok(n <= 17, `${n} of the ${pack} Prompts are about one person or act`)
-  const total = Object.values(packs).reduce((n, p) => n + p.count, 0)
+  const { rows: [{ total }] } = await db.query('select count(*)::int total from game.prompts')
   assert.equal(total, 270)
   for (const file of ['how-to-play/index.html', 'public/llms.txt', 'README.md'])
     assert.ok((await readFile(new URL('../' + file, import.meta.url), 'utf8')).includes(`There are ${total} questions`), file)
