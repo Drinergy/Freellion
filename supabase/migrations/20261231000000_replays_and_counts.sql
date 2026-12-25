@@ -29,6 +29,9 @@ begin
     exception when unique_violation then
       raise exception 'You already took this challenge.';
     end;
+    -- A dive with these Prompts that is still open is a replay too, or it could be finished after learning the answers in this one.
+    update game.dives d set replay = true where user_id = me and finished_at is null and 7 = (
+      select count(*) from game.steps where dive_id = d.id and prompt_id in (select prompt_id from game.steps where dive_id = p_challenge));
     insert into game.steps (dive_id, pos, prompt_id)
     select new_id, pos, prompt_id from game.steps where dive_id = p_challenge;
     return new_id;
@@ -83,6 +86,7 @@ begin
           where d.id = p_dive and d.finished_at is not null);
 end $$;
 
+-- Only Infinite dives count: packs are not equally hard, and a player could pick their easiest one.
 create or replace function public.leaderboard() returns jsonb
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -99,7 +103,7 @@ begin
       select max(score) as best, count(*) as dives,
              -- weeks start on Monday, Manila time
              max(score) filter (where finished_at >= date_trunc('week', now() at time zone 'Asia/Manila') at time zone 'Asia/Manila') as week
-      from game.dives d where d.user_id = m.user_id and d.finished_at is not null and not d.replay) b on true);
+      from game.dives d where d.user_id = m.user_id and d.finished_at is not null and d.pack is null and not d.replay) b on true);
 end $$;
 
 -- Freellions found is only a count for each pack: the same answer to the same Prompt counts once, in finished Dives.

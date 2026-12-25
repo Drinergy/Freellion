@@ -30,7 +30,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
               ? <LogIn why={`Log in to take this challenge. ${challenge.name} will see your player name and score.`} />
               : <>
                 <button className="big" onClick={() => onStart(null, id!)}>Beat {challenge.name}</button>
-                <p className="note">{challenge.name} will see your player name and score.{challenge.replay && ' You have played these questions before, so this dive will not count on the leaderboard.'}</p>
+                <p className="note">{challenge.name} will see your player name and score.{challenge.replay && !challenge.pack && ' You have played these questions before, so this dive will not count on the leaderboard.'}</p>
               </>)}
           </div>
         )}
@@ -47,7 +47,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
         ))}</div>
       </section>
       {profile.guest
-        ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
+        ? <section className="board"><h2>Deepest Infinite dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
         : <>
           <Board me={me} />
           <section>
@@ -73,14 +73,14 @@ function Board({ me }: { me: Creature }) {
   return (
     <section className="board">
       <div className="boardhead">
-        <h2>Deepest dives</h2>
+        <h2>Deepest Infinite dives</h2>
         <div role="group" aria-label="Time span">
           <button className="link" aria-pressed={span === 'week'} onClick={() => setSpan('week')}>This week</button>
           <button className="link" aria-pressed={span === 'all'} onClick={() => setSpan('all')}>All time</button>
         </div>
       </div>
       {failed && <p className="note" role="alert">Could not load the leaderboard. Refresh the page to try again.</p>}
-      {rows && !ranked.length && <p className="note">Nobody has finished a dive {span === 'week' ? 'this week' : 'yet'}. Go first.</p>}
+      {rows && !ranked.length && <p className="note">Nobody has finished an Infinite dive {span === 'week' ? 'this week' : 'yet'}. Go first.</p>}
       {ranked.length > 0 && <ol className="ropes">{ranked.map((r, i) => (
         <li key={r.name} className={r.me ? 'me' : ''} data-zone={zoneAt(r[span]! * 10)} style={{ '--depth': r[span]! / 700 } as React.CSSProperties}>
           {i === 0 && <Sprite art={CROWN} size={3} />}

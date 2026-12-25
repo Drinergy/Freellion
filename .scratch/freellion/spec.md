@@ -10,7 +10,7 @@ Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md
 - **Repeats**: a repeated answer scores its normal Tier.
 - **Typos**: 1 edit from 5 letters, 2 from 9. The matched answer is shown. A tie asks for a retype.
 - **Pending Answers**: sent from the end screen, settled in a Review run through Claude Code (`npm run review`). Approval adds points to the original Dive.
-- **Together**: leaderboard (this week, all time) and Challenge links, one attempt per link. A Challenge with Prompts the player has already had can be taken, but that Dive stays off the leaderboard.
+- **Together**: leaderboard (this week, all time; only Infinite dives, because packs are not equally hard) and Challenge links, one attempt per link. A Challenge with Prompts the player has already had can be taken, but that Dive stays off the leaderboard.
 - **Your challenges**: opened from the profile. Two lists that never mix: the Challenges you sent ("Sent by you") and the ones friends sent you ("Sent to you"). Each starts with how many you won, lost and tied, and shows both scores and who won, newest first, 6 to a page, finished Dives only. Home and the profile show how many are new until the first list is opened. A friend is told before starting that the sender will see their name and score.
 - **Freellions found**: opened from the profile. How many different ones, in total and by pack. It never shows the answers, the Prompts or how many are left, because those would be clues.
 - **Logbook**: a player who logged in can open their finished Dives from Home, newest first, 20 to a page. Each opens its result, with only a way back: no new Dive or Challenge from there. Only they can see it, and a single Dive cannot be deleted.

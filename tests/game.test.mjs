@@ -133,6 +133,27 @@ test('challenges use the same prompts, once per friend', async () => {
   await assert.rejects(ben('start_dive', { p_challenge: id }), /already took/)
 })
 
+test('a challenge left open cannot reach the leaderboard after playing a copy of it', async () => {
+  const IVY = '00000000-0000-0000-0000-0000000000f4', JO = '00000000-0000-0000-0000-0000000000f5', ivy = as(IVY), jo = as(JO)
+  await ivy('set_name', { p_name: 'Ivy' })
+  await jo('set_name', { p_name: 'Jo' })
+  const first = await ivy('start_dive')
+  await play(ivy, first, 'ramen')
+  const { rows: [{ id: copy }] } = await db.query('insert into game.dives (user_id, challenge_of, score, finished_at) values ($1, $2, 70, now()) returning id', [BEN, first])
+  await db.query('insert into game.steps (dive_id, pos, prompt_id) select $1, pos, prompt_id from game.steps where dive_id = $2', [copy, first])
+  const other = await jo('start_dive'), pack = await jo('start_dive', { p_pack: 'food' })
+  const parked = await jo('start_dive', { p_challenge: first })
+  await play(jo, await jo('start_dive', { p_challenge: copy }), 'ramen') // Jo learns the answers here
+  await play(jo, parked, 'laksa')
+  assert.equal((await jo('leaderboard')).find(r => r.me).all, null)
+  await play(jo, pack, 'laksa')
+  assert.equal((await jo('leaderboard')).find(r => r.me).all, null, 'pack dives do not count')
+  await play(jo, other, 'ramen')
+  assert.equal((await jo('leaderboard')).find(r => r.me).all, 70, 'other open Infinite dives still count')
+  await db.query('delete from auth.users where id = any($1)', [[IVY, JO]])
+  await db.query('delete from game.dives where id = $1', [copy])
+})
+
 test('Review adds points to the original dive and teaches the game', async () => {
   const dive = await ben('start_dive', { p_pack: 'geography' })
   const { pos } = await ben('next_prompt', { p_dive: dive })

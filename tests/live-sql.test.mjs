@@ -70,7 +70,7 @@ test('the live SQL adds the new Prompts and changes nothing players have', async
     steps: await rows('select s.* from game.steps s join game.dives d on d.id = s.dive_id where user_id = $1 order by dive_id, pos', [ANA]),
     rejected: await rows('select r.* from game.rejected r join game.dives d on d.id = r.dive_id where user_id = $1 order by r.id', [ANA]),
     results: [await ana('dive_result', { p_dive: dives[0] }), await ana('dive_result', { p_dive: dives[1] })],
-    board: await ana('leaderboard'),
+    dives: await rows('select id, pack, challenge_of, started_at, finished_at, score from game.dives where user_id = $1 order by id', [ANA]),
     reviewed: await rows("select prompt_id, norm from game.spellings where source = 'review' order by 1, 2"),
   })
   const start = await kept()
@@ -91,6 +91,7 @@ test('the live SQL adds the new Prompts and changes nothing players have', async
     open = await eve('start_dive')
   }
   assert.deepEqual(await kept(), start)
+  assert.deepEqual((await ana('leaderboard')).map(r => [r.name, r.all]), [['Ana', null]], 'her pack dives left the leaderboard, on purpose')
   assert.deepEqual((await report()).filter(r => r.result !== 'OK'), [])
   assert.deepEqual((await eve('my_profile')).packs.map(p => p.prompts), Array(9).fill(30))
 

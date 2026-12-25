@@ -25,7 +25,7 @@ A set of Prompts that share one subject. Every pack is free.
 _Avoid_: Category, premium pack
 
 **Group**:
-Everyone who has logged in. They share one leaderboard.
+Everyone who has logged in. They share one leaderboard, which counts only Infinite dives.
 _Avoid_: Team, party, room
 
 **Guest**:
