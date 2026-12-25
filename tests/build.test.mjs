@@ -52,11 +52,14 @@ test('every page in the sitemap is published, with its own address and a share i
   const site = join(dir, 'site')
   await buildSite({ logLevel: 'silent', build: { outDir: site, emptyOutDir: true } })
   const pages = [...(await readFile(join(site, 'sitemap.xml'), 'utf8')).matchAll(/<loc>(.+?)<\/loc>/g)].map(m => m[1])
-  assert.deepEqual(pages.map(p => new URL(p).pathname), ['/', '/how-to-play/', '/privacy/', '/terms/'])
+  assert.deepEqual(pages.map(p => new URL(p).pathname), ['/', '/how-to-play/', '/changelog/', '/privacy/', '/terms/'])
   for (const page of pages) {
     const html = await readFile(join(site, new URL(page).pathname, 'index.html'), 'utf8')
     assert.ok(html.includes(`<link rel="canonical" href="${page}" />`), page)
     if (new URL(page).pathname === '/') assert.ok(!html.includes('property="og:url"'), 'Facebook would drop ?challenge= from shared links')
     await access(join(site, new URL(html.match(/og:image" content="(.+?)"/)[1]).pathname))
   }
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+  const notes = await readFile(join(site, 'changelog/index.html'), 'utf8')
+  assert.equal(notes.match(/<h2>Version (.+?)<\/h2>/)[1], version, 'the newest notes are for the version the home page shows')
 })

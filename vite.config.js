@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {
     plugins: [react(), !env.VITE_SUPABASE_URL && localBackend(env.LOCAL_DATABASE_URL || 'postgres://postgres@127.0.0.1:5432/freellion')],
-    build: { rolldownOptions: { input: ['index.html', 'how-to-play/index.html', 'privacy/index.html', 'terms/index.html'] } },
+    build: { rolldownOptions: { input: ['index.html', 'how-to-play/index.html', 'changelog/index.html', 'privacy/index.html', 'terms/index.html'] } },
     server: { port: 5173, strictPort: true, watch: { ignored: ['**/data/**', '**/.local-db/**'] } },
   }
 })

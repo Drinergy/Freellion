@@ -34,6 +34,8 @@ npm run dev
 
 Open http://localhost:5173.
 
+For a new version, change `version` in `package.json` and add its notes to `changelog/index.html`. Never name a real answer there, because it gives players a clue.
+
 `npm test` checks the game rules, the answer data, database updates and the built pages. It does not need your database. `npm run data` rebuilds the answers from `data/prompts.mjs` (about two minutes the first time).
 
 ### Where the answers come from
