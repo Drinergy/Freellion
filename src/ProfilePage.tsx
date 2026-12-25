@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, logOut, type Profile } from './api'
-import { NameForm } from './App'
+import { NameForm, type Page } from './App'
 import { LANTERN } from './art'
 import { Crew } from './Character'
 import { CHARACTERS, CREATURES, metBy, type Creature } from './creatures'
@@ -8,7 +8,7 @@ import { followScroll } from './scene'
 import { Back, Sprite } from './sprites'
 import { zoneAt, zoneEnd, ZONES } from './zones'
 
-export function ProfilePage({ profile, me, refresh, onPick, onHome }: { profile: Profile; me: Creature; refresh: () => Promise<void>; onPick: (c: Creature) => void; onHome: () => void }) {
+export function ProfilePage({ profile, me, refresh, onPick, onVisit, onHome }: { profile: Profile; me: Creature; refresh: () => Promise<void>; onPick: (c: Creature) => void; onVisit: (page: Page) => void; onHome: () => void }) {
   const name = profile.name!, { deepest } = profile, here = zoneAt(deepest)
   const [dives, setDives] = useState<number | null>(null)
   const [renaming, setRenaming] = useState<boolean | null>(null) // false once the form was closed, which puts the keyboard back on its button
@@ -27,6 +27,10 @@ export function ProfilePage({ profile, me, refresh, onPick, onHome }: { profile:
       <p>{deepest
         ? <>{metBy(deepest).length} of {CREATURES.length} creatures met{dives !== null && ` in ${dives.toLocaleString('en')} ${dives === 1 ? 'dive' : 'dives'}`}. Pick one you’ve met to play as it.</>
         : `${CREATURES.length} creatures live down here. Meet one on a dive to play as it.`}</p>
+      <div className="row">
+        <button onClick={() => onVisit('challenges')}>Your challenges{profile.new_challenges > 0 && ` (${profile.new_challenges} new)`}</button>
+        <button onClick={() => onVisit('freellions')}>Freellions found</button>
+      </div>
       <ol className="depths">{ZONES.map((z, i) => (
         <li key={z.name} data-zone={i} className={i > here ? 'ahead' : ''} style={{ '--at': i < here ? 1 : i > here ? 0 : (deepest - z.from) / (zoneEnd(i) - z.from) } as React.CSSProperties}>
           {i === here && <Sprite art={LANTERN} size={4} />}

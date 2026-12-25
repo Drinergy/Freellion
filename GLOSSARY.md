@@ -29,7 +29,7 @@ Everyone who has logged in. They share one leaderboard.
 _Avoid_: Team, party, room
 
 **Guest**:
-Someone who plays without logging in. A Guest can finish Dives and take a Challenge, but is not on the leaderboard and cannot send a Challenge. Their Dives stay with the Guest: logging in starts a new player.
+Someone who plays without logging in. A Guest can finish Dives, but is not on the leaderboard and cannot send or take a Challenge. Their Dives stay with the Guest: logging in starts a new player.
 _Avoid_: Anonymous user, visitor
 
 **Logbook**:
@@ -37,12 +37,16 @@ The finished Dives of one logged-in player, newest first. Only that player can o
 _Avoid_: History, past games
 
 **Challenge**:
-A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score.
+A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score. The friend has to log in, and you see their name and score once they finish.
 _Avoid_: Match, versus
 
 **Tier**:
 How rare an accepted answer is for a Prompt, which sets its points: Surface 10, Shoal 25, Twilight 50, Abyss 80, Freellion 100.
 _Avoid_: Level, rank
+
+**Freellions found**:
+Every different answer a player gave in finished Dives while its Tier was Freellion. The same answer to the same Prompt counts once.
+_Avoid_: Collection, achievements
 
 **Zone**:
 One of the six places a Dive passes through on the way down, set by total depth. A Tier rates one answer; a Zone is where the whole Dive has reached.

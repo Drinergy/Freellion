@@ -38,7 +38,7 @@ section > * { max-width: 100%; }
 h1, h2 { font-family: var(--pixel); font-weight: 600; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: clamp(2.5rem, 9vw, 4.25rem); }
 h2 { font-size: 1.5rem; }
-:is(h1, h2, .crew) .num { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: 700; letter-spacing: -.02em; } /* the pixel font's 5 looks like an 8 */
+:is(h1, h2, .crew, .pack) .num { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: 700; letter-spacing: -.02em; } /* the pixel font's 5 looks like an 8 */
 p { text-wrap: pretty; }
 .lead { font-size: 1.25rem; max-width: 28ch; }
 .home .lead { max-width: min(28ch, 66vw); text-wrap: balance; } /* room for the squid on a phone */
@@ -196,7 +196,26 @@ main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .logbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1.5rem 0; border: 0; overflow: visible; }
 .logbook li { border-top: 4px solid var(--line); padding-inline: .25rem; }
 .goback { display: flex; align-items: center; gap: .6rem; }
+@media (max-width: 479px) { nav.row > span { order: -1; flex-basis: 100%; } } /* so Newer and Older stay side by side */
 .logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
+
+/* A challenge is two ropes side by side */
+.tally { background: var(--panel); clip-path: var(--notch); padding: 1rem; width: min(100%, 26rem); display: grid; gap: .75rem; }
+.tally dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tally dl > div { display: flex; flex-direction: column-reverse; }
+.tally dt { text-transform: capitalize; }
+.tally dd { margin: 0; font-size: 2.25rem; font-weight: 700; line-height: 1.1; color: var(--part); }
+.tally .won { --part: var(--lamp); }
+.tally .lost { --part: var(--accent); }
+.tally .tied { --part: var(--soft); }
+.split { display: flex; gap: 3px; height: .75rem; }
+.split i { background: var(--part); min-width: 6px; }
+.duels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .75rem; width: 100%; }
+.duels > li { background: var(--panel); clip-path: var(--notch); padding: 1rem; display: grid; align-content: space-between; gap: .75rem; }
+.duels h2 { font-size: 1.25rem; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; }
+.duels em { font-style: normal; background: var(--lamp); color: var(--deep); padding: 0 .4em; margin-left: .5em; font-size: 1rem; display: inline-block; }
+.duels .ropes > li { flex: 1 1 0; min-width: 0; padding-top: calc(var(--depth) * 5rem + .75rem); background-size: 3px calc(var(--depth) * 5rem + 1rem); }
+.pack[aria-pressed='true'] { box-shadow: inset 0 0 0 5px var(--deep); }
 
 /* The profile is a cut through the sea: every zone in its own colours, on one rope, with your lantern at your deepest point */
 .profile { justify-items: stretch; }
@@ -246,7 +265,7 @@ dialog .big { margin-top: .5rem; }
 .hanging::before { content: ''; width: 4px; height: 2.5rem; background: var(--edge); }
 .danger { background: #6b1f22; }
 .danger:hover { background: #8f2a2e; }
-button:disabled { opacity: .6; cursor: default; }
+button:disabled, button[aria-disabled='true'] { opacity: .6; cursor: default; }
 .ropes .sprite { max-width: 100%; height: auto; }
 .cast { padding-top: 1.75rem; width: min(100% - 1.5rem, 32rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
 .crew { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .5rem; }
