@@ -12,6 +12,10 @@ The five default triage roles, each label named after its role. See `docs/agents
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Prompts
+
+Before adding or changing Prompts, answers or Tiers, read `docs/agents/prompts.md`.
+
 ## Reviewing Pending Answers
 
 When asked to review the answers:

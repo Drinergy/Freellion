@@ -20,6 +20,9 @@ const answers = [
   { label: 'Papaya', tier: 1, aliases: [] },
   { label: 'Papays', tier: 1, aliases: [] },
   { label: 'Toy Story 2', tier: 1, aliases: [] },
+  { label: 'Dark Souls II', tier: 4, aliases: [] },
+  { label: 'Phoenix', tier: 1, aliases: [] },
+  { label: 'Wakanda Forever', tier: 3, aliases: ['Black Panther II', 'Black Panther Part IV'] },
   { label: 'Iran', tier: 1, aliases: [] },
 ]
 const load = (id, pack, list = answers) =>
@@ -63,6 +66,8 @@ test('matching: spelling, aliases, typos and unclear guesses', async () => {
   assert.equal(await say(''), 'unknown')
   assert.equal(await say('🍜'), 'unknown')
   assert.equal(await say('Toy Story 3'), 'unknown', 'a different number is a different answer')
+  for (const t of ['Dark Souls III', 'Dark Soul III', 'Dark Souls V', 'Dark Souls', 'Spaghetti II', 'Pad Thai V', 'Black Panther III', 'Black Panter III', 'Black Panther Part V'])
+    assert.equal(await say(t), 'unknown', `${t}: Roman numerals are numbers too`)
   assert.equal(await say('Iraq'), 'unknown', 'short words get no typos')
   assert.equal(await say('Papayx'), 'unclear')
   const hit = async t => (await db.query("select a.label from game.match('f0', game.norm($1)) m join game.answers a on a.id = m", [t])).rows.map(r => r.label)
@@ -70,6 +75,10 @@ test('matching: spelling, aliases, typos and unclear guesses', async () => {
   assert.deepEqual(await hit('phat thai'), ['Pad thai'])
   assert.deepEqual(await hit('curry mee'), ['Laksa'])
   assert.deepEqual(await hit('laksaa'), [], 'one typo needs 6 letters')
+  assert.deepEqual(await hit('drak souls ii'), ['Dark Souls II'])
+  assert.deepEqual(await hit('phoenx'), ['Phoenix'], 'the end of a word is not a number')
+  assert.deepEqual(await hit('phoenixx'), ['Phoenix'])
+  assert.deepEqual(await hit('spaghettii'), ['Spaghetti'], 'one i at the end can be a typo')
   assert.deepEqual(await hit('spagheti'), ['Spaghetti'])
   assert.deepEqual(await hit('spagetii'), [], 'two typos need 9 letters')
   assert.deepEqual(await hit('Papaya'), ['Papaya'], 'exact beats close')
@@ -263,4 +272,77 @@ test('a player can delete their own account, and nobody else’s', async () => {
   for (const table of ['game.dives where user_id', 'auth.users where id'])
     assert.equal((await db.query(`select 1 from ${table} = $1`, [BEN])).rows.length, 0, table)
   assert.equal((await db.query('select 1 from game.rejected where dive_id = $1', [wrong])).rows.length, 0)
+})
+
+test('look-alike prompts stay apart, and nothing repeats before all are seen', async t => {
+  const db = await openDb()
+  t.after(() => db.close())
+  const sets = new Map()
+  const fill = async (pack, like, n, from = 0) => {
+    for (let i = from; i < n; i++) {
+      const text = `${pack} ${like} ${i}`
+      sets.set(text, like)
+      await db.query('select game.load_prompt($1)', [JSON.stringify({ id: text, pack, text, like, answers })])
+    }
+  }
+  let players = 0
+  const newPlayer = () => {
+    const id = `00000000-0000-0000-0000-${String(++players).padStart(12, '0')}`
+    return (fn, args) => rpc(db, 'authenticated', id, fn, args, true)
+  }
+  // Plays one Dive and gives its Prompts in order. A pack that has enough others gives at most 4 of one set, and they never touch.
+  const dive = async (who, pack) => {
+    const texts = (await play(who, await who('start_dive', pack && { p_pack: pack }), 'ramen')).steps.map(s => s.text)
+    const likes = texts.map(x => sets.get(x))
+    if (pack !== 'movies') {
+      assert.ok(likes.every(l => !l || likes.filter(x => x === l).length <= 4), `more than 4 of one set: ${texts}`)
+      assert.ok(!likes.some((l, i) => l && l === likes[i + 1]), `these touch: ${texts}`)
+    }
+    return texts
+  }
+
+  // The most a pack may have about one person: 17 of 30.
+  await fill('food', 'song', 17)
+  await fill('food', undefined, 13)
+  for (let i = 0; i < 10; i++) {
+    const who = newPlayer(), seen = []
+    for (let d = 0; d < 4; d++) {
+      const texts = await dive(who, 'food'), songs = texts.filter(x => sets.get(x)).length
+      assert.ok(songs >= 3, `${songs} songs in dive ${d + 1}`)
+      seen.push(...texts)
+    }
+    assert.equal(new Set(seen).size, 28)
+    seen.push(...await dive(who, 'food'))
+    assert.equal(new Set(seen).size, 30, 'the last two come before any repeat')
+  }
+
+  // Players who saw a pack of 12 before it grew to 30 have mostly songs left. Older Prompts fill in, so the songs stay apart.
+  await db.query("insert into game.packs values ('music', 'Music', 4)")
+  await fill('music', 'song', 5)
+  await fill('music', undefined, 7)
+  const veterans = []
+  for (let i = 0; i < 10; i++) {
+    const who = newPlayer(), seen = [...await dive(who, 'music'), ...await dive(who, 'music')]
+    assert.equal(new Set(seen).size, 12)
+    veterans.push([who, seen])
+  }
+  await fill('music', 'song', 17, 5)
+  await fill('music', undefined, 13, 7)
+  for (const [who, seen] of veterans) {
+    for (let d = 0; d < 3; d++) seen.push(...await dive(who, 'music'))
+    assert.equal(new Set(seen).size, 30, 'the limit does not hold new Prompts back for long')
+  }
+
+  // A pack that is one set still gives 7.
+  await fill('movies', 'film-person', 8)
+  assert.equal(new Set(await dive(newPlayer(), 'movies')).size, 7)
+
+  // 72 Prompts in Infinite are 10 Dives without a repeat.
+  await fill('geography', 'city', 2)
+  await fill('geography', 'continent', 2)
+  for (let i = 0; i < 5; i++) {
+    const who = newPlayer(), seen = []
+    for (let d = 0; d < 10; d++) seen.push(...await dive(who))
+    assert.equal(new Set(seen).size, 70)
+  }
 })
