@@ -20,6 +20,7 @@ const answers = [
   { label: 'Papaya', tier: 1, aliases: [] },
   { label: 'Papays', tier: 1, aliases: [] },
   { label: 'Toy Story 2', tier: 1, aliases: [] },
+  { label: 'Dark Souls II', tier: 4, aliases: [] },
   { label: 'Iran', tier: 1, aliases: [] },
 ]
 const load = (id, pack, list = answers) =>
@@ -63,6 +64,8 @@ test('matching: spelling, aliases, typos and unclear guesses', async () => {
   assert.equal(await say(''), 'unknown')
   assert.equal(await say('🍜'), 'unknown')
   assert.equal(await say('Toy Story 3'), 'unknown', 'a different number is a different answer')
+  for (const t of ['Dark Souls III', 'Dark Souls V', 'Dark Souls'])
+    assert.equal(await say(t), 'unknown', `${t}: Roman numerals are numbers too`)
   assert.equal(await say('Iraq'), 'unknown', 'short words get no typos')
   assert.equal(await say('Papayx'), 'unclear')
   const hit = async t => (await db.query("select a.label from game.match('f0', game.norm($1)) m join game.answers a on a.id = m", [t])).rows.map(r => r.label)
@@ -70,6 +73,8 @@ test('matching: spelling, aliases, typos and unclear guesses', async () => {
   assert.deepEqual(await hit('phat thai'), ['Pad thai'])
   assert.deepEqual(await hit('curry mee'), ['Laksa'])
   assert.deepEqual(await hit('laksaa'), [], 'one typo needs 6 letters')
+  assert.deepEqual(await hit('drak souls ii'), ['Dark Souls II'])
+  assert.deepEqual(await hit('spaghettii'), ['Spaghetti'], 'one i at the end can be a typo')
   assert.deepEqual(await hit('spagheti'), ['Spaghetti'])
   assert.deepEqual(await hit('spagetii'), [], 'two typos need 9 letters')
   assert.deepEqual(await hit('Papaya'), ['Papaya'], 'exact beats close')

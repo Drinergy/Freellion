@@ -42,10 +42,10 @@ begin
         select id, look_alike, seen,
                (row_number() over (partition by seen, look_alike order by random()) - random()) / count(*) over (partition by seen, look_alike) as spread
         from (
-          select p.id, p.look_alike,
-                 (select count(*) from game.steps s join game.dives d on d.id = s.dive_id
-                  where d.user_id = me and s.prompt_id = p.id and s.served_at is not null) as seen
+          select p.id, p.look_alike, coalesce(mine.seen, 0) as seen
           from game.prompts p
+          left join (select s.prompt_id, count(*) as seen from game.steps s join game.dives d on d.id = s.dive_id
+                     where d.user_id = me and s.served_at is not null group by s.prompt_id) mine on mine.prompt_id = p.id
           where p.live and (p_pack is null or p.pack = p_pack)) counted) spaced) ranked
     order by look_alike is not null and nth > 4, seen, spread
     limit 7) first_7;
@@ -106,4 +106,32 @@ begin
   select j->>'id', t->>'norm', s.answer_id, 'review'
   from jsonb_array_elements(taught) t join game.spellings s on s.prompt_id = j->>'id' and s.norm = t->>'was'
   on conflict do nothing;
+end $$;
+
+-- One wrong letter needs 6 letters: "Paris" is not a typo of "Paros".
+create or replace function game.match(p_prompt text, p_norm text) returns setof bigint
+language plpgsql stable set search_path = ''
+as $$
+begin
+  return query select s.answer_id from game.spellings s where s.prompt_id = p_prompt and s.norm = p_norm;
+  if found then return; end if;
+  return query
+    with near as (
+      select s.answer_id, s.norm,
+             case when least(char_length(s.norm), char_length(p_norm)) >= 9 then 2
+                  when least(char_length(s.norm), char_length(p_norm)) >= 6 then 1 else 0 end as allowed
+      from game.spellings s
+      where s.prompt_id = p_prompt
+        and char_length(s.norm) between char_length(p_norm) - 2 and char_length(p_norm) + 2
+        -- "Toy Story 5" is not a typo of "Toy Story 4"
+        and regexp_replace(s.norm, '\D', '', 'g') = regexp_replace(p_norm, '\D', '', 'g')
+        -- "Rocky III" is not a typo of "Rocky II". A last "i" can be an ordinary letter, as in "Spaghettii".
+        and not (regexp_replace(s.norm, '[ivx]*$', '') = regexp_replace(p_norm, '[ivx]*$', '')
+                 and 'i' not in (substring(s.norm from '[ivx]*$'), substring(p_norm from '[ivx]*$')))
+    ), measured as (
+      select answer_id, allowed, game.typos(norm, p_norm, allowed) as d from near where allowed > 0
+    ), ok as (
+      select * from measured where d <= allowed
+    )
+    select distinct answer_id from ok where d = (select min(d) from ok);
 end $$;

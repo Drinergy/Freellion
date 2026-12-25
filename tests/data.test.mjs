@@ -30,7 +30,7 @@ const packs = {
       ['food-japanese', 'sushi', 'Sushi', 0], ['food-japanese', 'karage', 'Karaage', 2],
       ['food-mexican', 'tacos', 'Taco', 0], ['food-mexican', 'guac', 'Guacamole', 1],
       ['food-indian', 'naan', 'Naan', 0], ['food-indian', 'chicken curry', 'Chicken curry', 1],
-      ['food-chinese', 'siomai', 'Shumai', 1], ['food-chinese', 'dumplings', 'Dumpling', 0],
+      ['food-chinese', 'siomai', 'Shumai', 1], ['food-chinese', 'chao fan', 'Fried rice', 0], ['food-chinese', 'dumplings', 'Dumpling', 0],
       ['food-korean', 'samgyup', 'Samgyeopsal', 0], ['food-korean', 'topokki', 'Tteokbokki', 0],
       ['food-italian', 'pizza', 'Pizza', 0], ['food-italian', 'lasagne', 'Lasagna', 0],
       ['food-coffee', 'capuccino', 'Cappuccino', 0], ['food-coffee', 'barako', 'Kapeng barako', 3],
@@ -71,7 +71,7 @@ const packs = {
     ],
     refused: [
       ['geo-africa', 'Yemen'], ['geo-europe', 'Kingdom of Romania'], ['geo-asia', 'Hong Kong'], ['geo-americas', 'Puerto Rico'], ['geo-uk-city', 'Dublin'],
-      ['geo-us-city', 'Toronto'], ['geo-italy', 'Vatican City'], ['geo-castle', 'Hogwarts'], ['geo-currency', 'Coinbase'], ['geo-language', 'Python'],
+      ['geo-us-city', 'Toronto'], ['geo-germany', 'Zurich'], ['geo-france', 'Vienna'], ['geo-china', 'Hainan'], ['geo-italy', 'Vatican City'], ['geo-castle', 'Hogwarts'], ['geo-currency', 'Coinbase'], ['geo-language', 'Python'],
     ],
   },
 
@@ -99,7 +99,7 @@ const packs = {
     ],
     refused: [
       ['mov-burton', 'The Nightmare Before Christmas'], ['mov-disney', 'Toy Story'], ['mov-disney', 'Frozen 3'], ['mov-dreamworks', 'Minions'], ['mov-dc', 'Iron Man'],
-      ['mov-christmas', 'Eyes Wide Shut'], ['mov-horror', 'Toy Story'], ['mov-musical', 'Bohemian Rhapsody'], ['mov-smith', 'The Karate Kid'],
+      ['mov-christmas', 'Eyes Wide Shut'], ['mov-horror', 'Toy Story'], ['mov-musical', 'Bohemian Rhapsody'], ['mov-smith', 'The Karate Kid'], ['mov-deniro', 'The Godfather Part III'],
     ],
   },
 

@@ -39,7 +39,7 @@ Open http://localhost:5173.
 ### Where the answers come from
 
 - [Wikidata](https://www.wikidata.org) (CC0): the answers, and how many wikis cover each one.
-- [Wikimedia pageview files](https://dumps.wikimedia.org/other/pageviews/) and [reads by country](https://analytics.wikimedia.org/published/datasets/country_project_page/) (CC0): what people read worldwide and in the Philippines. `node scripts/build-views.mjs` refreshes them; it reads about 700 MB and keeps under 1 MB.
+- [Wikimedia pageview files](https://dumps.wikimedia.org/other/pageviews/) and [reads by country](https://analytics.wikimedia.org/published/datasets/country_project_page/) (CC0): what people read worldwide and in the Philippines. `node scripts/build-views.mjs` refreshes them; it reads about 700 MB and keeps under 2 MB.
 - Banks & Connell, [Category Production Norms for 117 Concrete and Abstract Categories](https://osf.io/jgcu6/) (CC BY 4.0), and [ProtoQA](https://github.com/iesl/protoqa-data) (CC BY 4.0): what surveyed people really answered, reduced to three levels in `data/surveys.json`.
 - Set by hand in `data/prompts.mjs`, `data/more-prompts.mjs` and `data/third-prompts.mjs`: answers the data misses.
 

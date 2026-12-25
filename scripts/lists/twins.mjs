@@ -1,8 +1,8 @@
 // Usage, from the repo root: node scripts/lists/twins.mjs food-tea   (or a whole pack: food)
 // Prints pairs where one answer's label is also a spelling of another: often the same thing listed twice.
 import { readFileSync } from 'node:fs'
+import { norm } from './norm.mjs'
 const ids = process.argv.slice(2)
-const norm = s => s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/^\s*(the|a|an|ang)\s+/, '').replace(/&/g, ' and ').replace(/[^a-z0-9]/g, '')
 for (const m of readFileSync('supabase/seed.sql', 'utf8').matchAll(/\$json\$(.*)\$json\$/g)) {
   const p = JSON.parse(m[1])
   if (!ids.some(i => p.id === i || i === p.id.split('-')[0])) continue
