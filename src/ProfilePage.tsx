@@ -11,7 +11,7 @@ import { zoneAt, zoneEnd, ZONES } from './zones'
 export function ProfilePage({ profile, me, refresh, onPick, onHome }: { profile: Profile; me: Creature; refresh: () => Promise<void>; onPick: (c: Creature) => void; onHome: () => void }) {
   const name = profile.name!, { deepest } = profile, here = zoneAt(deepest)
   const [dives, setDives] = useState<number | null>(null)
-  const [renaming, setRenaming] = useState(false)
+  const [renaming, setRenaming] = useState<boolean | null>(null) // false once the form was closed, which puts the keyboard back on its button
   useEffect(() => { refresh(); api.dives().then(d => setDives(d.total), () => {}) }, []) // without the count, the line is only shorter
   useEffect(() => followScroll(deepest), [deepest]) // scrolling down takes you as deep as you have been
   return (
@@ -21,7 +21,7 @@ export function ProfilePage({ profile, me, refresh, onPick, onHome }: { profile:
         <Sprite art={me.art} size={me.art[0].length > 20 ? 3 : 6} />
         {renaming
           ? <NameForm name={name} onDone={() => refresh().then(() => setRenaming(false))}><button type="button" className="link" onClick={() => setRenaming(false)}>Cancel</button></NameForm>
-          : <div><h1>{name}</h1><button className="link" onClick={() => setRenaming(true)}>Change name</button></div>}
+          : <div><h1>{name}</h1><button className="link" autoFocus={renaming === false} onClick={() => setRenaming(true)}>Change name</button></div>}
       </div>
       <h2>{deepest ? <>You’ve been <span className="num">{deepest.toLocaleString('en')} m</span> down</> : 'You haven’t gone down yet'}</h2>
       <p>{deepest

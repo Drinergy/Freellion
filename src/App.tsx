@@ -54,12 +54,17 @@ export function App() {
   const play = (c: Creature) => { scene.setCharacter(c); setMe(c) }
   // Only the first profile sets the character. A later, slower reply could be older than the player's last pick.
   const loaded = !!profile
-  useEffect(() => { if (profile) play(characterOf(profile.character)) }, [loaded])
+  const saved = useRef(me), saving = useRef(Promise.resolve())
+  useEffect(() => { if (profile) play(saved.current = characterOf(profile.character)) }, [loaded])
   const pick = (c: Creature) => {
     if (c === me) return
     play(c)
     setError('')
-    api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
+    // One save at a time, so the last pick is the one that stays. After the last one, show what was really saved.
+    const save = saving.current.then(() => api.setCharacter(c.name))
+      .then(() => { saved.current = c; refresh() }, e => setError(e.message))
+      .then(() => { if (saving.current === save) play(saved.current) })
+    saving.current = save
   }
 
   const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
