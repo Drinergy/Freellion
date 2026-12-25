@@ -11,6 +11,7 @@
 
 - [Play Freellion](https://best-freellion.vercel.app/)
 - [How to play](https://best-freellion.vercel.app/how-to-play/)
+- [What’s new](https://best-freellion.vercel.app/changelog/)
 - [Privacy Policy](https://best-freellion.vercel.app/privacy/)
 - [Terms of Service](https://best-freellion.vercel.app/terms/)
 - [Source code](https://github.com/Drinergy/Freellion)

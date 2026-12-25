@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { version } from '../package.json'
 import { api, logOut, type Challenge, type Profile, type Row } from './api'
 import { LogIn } from './App'
 import { SQUID } from './art'
@@ -61,7 +62,7 @@ export function Home({ profile, me, onStart }: { profile: Profile; me: Creature;
             <p className="note" role="status">{invite}</p>
           </section>
         </>}
-      <footer className="legal"><a href="/how-to-play/">How to play</a> <a href="/privacy/">Privacy Policy</a> <a href="/terms/">Terms of Service</a></footer>
+      <footer className="legal"><a href="/how-to-play/">How to play</a> <a href="/privacy/">Privacy Policy</a> <a href="/terms/">Terms of Service</a> <a href="/changelog/">What’s new in v{version}</a></footer>
     </div>
   )
 }
