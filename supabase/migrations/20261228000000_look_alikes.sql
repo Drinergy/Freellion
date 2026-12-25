@@ -120,14 +120,14 @@ begin
       select s.answer_id, s.norm,
              case when least(char_length(s.norm), char_length(p_norm)) >= 9 then 2
                   when least(char_length(s.norm), char_length(p_norm)) >= 6 then 1 else 0 end as allowed
-      from game.spellings s
+      from game.spellings s join game.answers a on a.id = s.answer_id
       where s.prompt_id = p_prompt
         and char_length(s.norm) between char_length(p_norm) - 2 and char_length(p_norm) + 2
         -- "Toy Story 5" is not a typo of "Toy Story 4"
         and regexp_replace(s.norm, '\D', '', 'g') = regexp_replace(p_norm, '\D', '', 'g')
-        -- "Rocky III" is not a typo of "Rocky II". A last "i" can be an ordinary letter, as in "Spaghettii".
-        and not (regexp_replace(s.norm, '[ivx]*$', '') = regexp_replace(p_norm, '[ivx]*$', '')
-                 and 'i' not in (substring(s.norm from '[ivx]*$'), substring(p_norm from '[ivx]*$')))
+        -- "Rocky III" is not a typo of "Rocky II", nor "Rocky II" of "Rocky". The label tells a number from the end of "Phoenix".
+        and case when a.label ~ '\m[IVX]+$' then substring(s.norm from '[ivx]*$') = substring(p_norm from '[ivx]*$')
+                 else p_norm !~ ('^' || s.norm || '(ii|iii|iv|vi|(?<!v)v|(?<!x)x)$') end
     ), measured as (
       select answer_id, allowed, game.typos(norm, p_norm, allowed) as d from near where allowed > 0
     ), ok as (

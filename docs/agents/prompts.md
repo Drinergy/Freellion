@@ -24,7 +24,7 @@ Things that went wrong before:
 - `add` looks for a fetched answer by label, then by alias, and renames it. `['Garlic naan', 2]` renamed Naan. Give both in one entry: `['Naan', 0, 'Garlic naan']`.
 - An alias in `add` loses to a fetched answer with that label. Put that label in `drop` too.
 - Words under 6 letters get no typo allowance. `plural: true` accepts "apples" for "Apple".
-- Matching already ignores case, accents, punctuation and small typos in longer words. Do not add aliases for those.
+- Matching already ignores case, accents, punctuation and small typos in longer words. Do not add aliases for those. Numbers and Roman numerals must match, so list every sequel.
 - Lists of people hold some who are famous for something else (Picasso as a gymnast). Lists of films, songs and games hold some that are not out yet.
 
 ## Look-alike Prompts
