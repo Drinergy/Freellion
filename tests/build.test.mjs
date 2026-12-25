@@ -6,6 +6,7 @@ import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { build as buildSite } from 'vite'
 import { openDb } from '../dev/local-db.mjs'
+import { countVisits } from '../src/analytics.ts'
 
 // Runs the real script in a copy of the project, with a made-up internet and no waiting between retries.
 let dir
@@ -62,4 +63,13 @@ test('every page in the sitemap is published, with its own address and a share i
   const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
   const notes = await readFile(join(site, 'changelog/index.html'), 'utf8')
   assert.equal(notes.match(/<h2>Version (.+?)<\/h2>/)[1], version, 'the newest notes are for the version the home page shows')
+})
+
+test('visit counts never get login tokens or challenge IDs', t => {
+  t.after(() => { delete globalThis.window; delete globalThis.document })
+  globalThis.window = {}
+  globalThis.document = { createElement: () => ({}), head: { append() {} } }
+  countVisits()
+  const { beforeSend } = Object.fromEntries(window.vaq)
+  assert.deepEqual(beforeSend({ type: 'pageview', url: 'https://x.test/privacy/?challenge=1#access_token=2' }), { type: 'pageview', url: 'https://x.test/privacy/' })
 })
