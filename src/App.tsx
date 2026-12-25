@@ -5,6 +5,7 @@ import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
 import { Home } from './Home'
 import { Logbook } from './Logbook'
+import { ProfilePage } from './ProfilePage'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
@@ -20,7 +21,8 @@ if (challenged) {
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Screen = { at: 'home' | 'logbook' } | { at: 'dive' | 'result'; dive: string }
+type Page = 'logbook' | 'profile'
+type Screen = { at: 'home' | Page } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
   const [user, setUser] = useState<string | null>(supabase ? null : '') // null until Supabase has checked for a session
@@ -30,7 +32,7 @@ export function App() {
   const [quiet, setQuiet] = useState(isMuted())
   const [screen, setScreen] = useState<Screen>(() => {
     const dive = sessionStorage.getItem('dive'), result = sessionStorage.getItem('result')
-    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state ? 'logbook' : 'home' }
+    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state?.at ?? 'home' }
   })
 
   const refresh = useCallback(() => { setError(''); return api.profile().then(setProfile, e => setError(e.message)) }, [])
@@ -60,10 +62,11 @@ export function App() {
   }
 
   const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
-  // Your dives and the dive opened from it are steps in the browser's history, so a phone's Back button works there.
-  const logbook = () => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === 'logbook' ? s : { at: 'logbook' }) }
+  // Your dives, a dive opened from it and the profile are steps in the browser's history, so a phone's Back button works there.
+  const show = (at: Page) => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === at ? s : { at }) }
+  const visit = (at: Page) => { history.pushState({ at }, ''); show(at) }
   useEffect(() => {
-    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? logbook() : home() } // never out of a running dive
+    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? show(history.state.at) : home() } // never out of a running dive
     addEventListener('popstate', move)
     return () => removeEventListener('popstate', move)
   }, [])
@@ -98,7 +101,8 @@ export function App() {
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
-          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { history.pushState({ dive: '' }, ''); logbook() }} />}
+          : screen.at === 'profile' && !profile.guest ? <ProfilePage name={profile.name!} me={me} onHome={() => history.back()} />
+          : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>
     </>
   )

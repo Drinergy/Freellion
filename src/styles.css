@@ -193,6 +193,9 @@ main:has(.home) { align-content: start; padding-top: 19svh; }
 /* Your own dives hang the same way, in rows that fill the page */
 .logbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1.5rem 0; border: 0; overflow: visible; }
 .logbook li { border-top: 4px solid var(--line); padding-inline: .25rem; }
+.player { display: flex; align-items: center; gap: 1rem; }
+.player .sprite { flex: none; }
+.player h1 { min-width: 0; }
 .goback { display: flex; align-items: center; gap: .6rem; }
 .logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
 

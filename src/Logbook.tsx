@@ -48,7 +48,7 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
         const metres = d.score * 10, zone = zoneAt(metres)
         return (
           <li key={d.id} data-zone={zone} style={{ '--depth': d.score / 700 } as React.CSSProperties}>
-            <button autoFocus={d.id === last} onClick={() => { history.pushState({ dive: d.id }, ''); show() }}>
+            <button autoFocus={d.id === last} onClick={() => { history.pushState({ at: 'logbook', dive: d.id }, ''); show() }}>
               <Sprite art={CHARACTERS.findLast(c => c.depth <= metres)!.art} size={2} />
               <b>{metres.toLocaleString('en')} m</b>
               <span className="where">{ZONES[zone].name}</span>

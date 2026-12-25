@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { version } from '../package.json'
-import { api, logOut, type Challenge, type Profile, type Row } from './api'
+import { api, type Challenge, type Profile, type Row } from './api'
 import { LogIn } from './App'
 import { SQUID } from './art'
 import { characterOf, type Creature } from './creatures'
@@ -11,7 +11,7 @@ import { zoneAt, ZONES } from './zones'
 
 const CROWN = ['y..y..y', 'yy.y.yy', 'yyyyyyy', 'yeyyyey']
 
-export function Home({ profile, me, onStart, onLogbook }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onLogbook: () => void }) {
+export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onVisit: (page: 'logbook' | 'profile') => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
@@ -55,41 +55,15 @@ export function Home({ profile, me, onStart, onLogbook }: { profile: Profile; me
           <Board me={me} />
           <section>
             <div className="row">
-              <button onClick={onLogbook}>Your dives</button>
+              <button onClick={() => onVisit('logbook')}>Your dives</button>
+              <button onClick={() => onVisit('profile')}>Your profile</button>
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s like Family Feud. You dive deeper the rarer your answer.', location.origin))}>Invite friends</button>
-              <button className="link" onClick={logOut}>Log out</button>
-              <DeleteAccount name={profile.name!} me={me} />
             </div>
             <p className="note" role="status">{invite}</p>
           </section>
         </>}
       <footer className="legal"><a href="/how-to-play/">How to play</a> <a href="/privacy/">Privacy Policy</a> <a href="/terms/">Terms of Service</a> <a href="/changelog/">What’s new in v{version}</a></footer>
     </div>
-  )
-}
-
-function DeleteAccount({ name, me }: { name: string; me: Creature }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const remove = async () => {
-    setBusy(true)
-    setFailed(false)
-    try { await api.deleteAccount(); await logOut() } catch { setFailed(true); setBusy(false) }
-  }
-  return (
-    <>
-      <button className="link" onClick={() => { setFailed(false); dialog.current!.showModal() }}>Delete my account</button>
-      <dialog ref={dialog} aria-labelledby="delete-title" aria-describedby="delete-text">
-        <div className="hanging"><Sprite art={me.art} size={me.art[0].length > 20 ? 3 : 5} /></div>
-        <h1 id="delete-title">Delete your account?</h1>
-        <p id="delete-text">{name} leaves the leaderboard. Your name, dives and answers will be gone for good.</p>
-        {failed && <p className="hint" role="alert">Your account was not deleted. Check your connection and try again.</p>}
-        {/* The safe button comes first, because the browser focuses the first one. */}
-        <button className="big" disabled={busy} onClick={() => dialog.current!.close()}>Keep my account</button>
-        <button className="danger" disabled={busy} onClick={remove}>{busy ? 'Deleting…' : 'Delete for good'}</button>
-      </dialog>
-    </>
   )
 }
 
