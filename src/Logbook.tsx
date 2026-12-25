@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { api, type Logbook as Data } from './api'
+import { api } from './api'
 import { CHARACTERS } from './creatures'
+import { Pager, usePages } from './Pager'
 import { Result } from './Result'
 import { Back, Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
@@ -12,22 +13,11 @@ export const when = (iso: string) => {
 }
 
 export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) => void; onHome: () => void }) {
-  const [data, setData] = useState<Data | null>(null)
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const { data, error, retry, ...turn } = usePages(20, api.dives) // 20 like my_dives in the database
   const [open, setOpen] = useState<string>(history.state?.dive ?? '')
   const [last, setLast] = useState(open) // coming back puts you on the dive you had open
-  const load = async (before?: string) => {
-    setBusy(true)
-    setError('')
-    try {
-      const page = await api.dives(before)
-      setData(old => before && old ? { ...page, dives: [...old.dives, ...page.dives] } : page)
-    } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
-  }
   const show = () => { const { dive = '' } = history.state ?? {}; setOpen(dive); if (dive) setLast(dive) }
   useEffect(() => {
-    load()
     addEventListener('popstate', show)
     return () => removeEventListener('popstate', show)
   }, [])
@@ -58,8 +48,8 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
           </li>
         )
       })}</ol>}
-      {error && <p className="error" role="alert">{error} {!data && <button className="link" onClick={() => load()}>Try again</button>}</p>}
-      {data && data.dives.length < data.total && <button disabled={busy} onClick={() => load(data.dives.at(-1)!.finished_at)}>{busy ? 'Loading…' : 'Show more'}</button>}
+      <Pager {...turn} />
+      {error && <p className="error" role="alert">{error} {!data && <button className="link" onClick={retry}>Try again</button>}</p>}
     </section>
   )
 }

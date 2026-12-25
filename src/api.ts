@@ -16,8 +16,8 @@ export type Challenge = { name: string; score: number; mine: boolean; pack: stri
 export type Row = { name: string; me: boolean; character: string; week: number | null; all: number | null; dives: number }
 export type Logbook = { total: number; best: number; dives: { id: string; pack: string | null; score: number; finished_at: string }[] }
 
-export type Duel = { id: string; name: string; character: string; mine: number; theirs: number; pack: string | null; finished_at: string; new: boolean }
-export type Challenges = { total: number; won: number; challenges: Duel[] }
+export type Duel = { name: string; character: string; mine: number; theirs: number; pack: string | null; finished_at: string }
+export type Challenges = { total: number; won: number; dives: Duel[] }
 export type Found = { pack: string; text: string; label: string }
 
 export const TIERS = ['Surface', 'Shoal', 'Twilight', 'Abyss', 'Freellion']

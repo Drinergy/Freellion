@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type Found, type Pack } from './api'
 import { SQUID } from './art'
+import { Pager } from './Pager'
 import { Back, Loading, PACK_ART, Sprite } from './sprites'
 
 // The rarest answers you have given, by pack. It never says what is left to find: that would be a clue.
@@ -31,8 +32,19 @@ export function Freellions({ packs, onBack }: { packs: Pack[]; onBack: () => voi
           )
         })}</div>
         <h2>{packs.find(p => p.slug === open)?.name}</h2>
-        <ol className="log">{inPack(open).map(f => <li key={f.text + f.label} className="t4"><div><span className="note">{f.text}</span><strong>{f.label}</strong></div></li>)}</ol>
+        <List key={open} found={inPack(open)} />
       </>}
     </section>
+  )
+}
+
+const SIZE = 10
+function List({ found }: { found: Found[] }) {
+  const [page, setPage] = useState(1)
+  return (
+    <>
+      <ol className="log">{found.slice((page - 1) * SIZE, page * SIZE).map(f => <li key={f.text + f.label} className="t4"><div><span className="note">{f.text}</span><strong>{f.label}</strong></div></li>)}</ol>
+      <Pager page={page} pages={Math.ceil(found.length / SIZE)} onTurn={by => setPage(page + by)} />
+    </>
   )
 }

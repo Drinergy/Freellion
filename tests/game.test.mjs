@@ -120,7 +120,11 @@ test('challenges use the same prompts, once per friend', async () => {
   const b = await play(ana, await ana('start_dive', { p_challenge: mine }), 'laksa')
   assert.deepEqual(b.steps.map(s => s.text), a.steps.map(s => s.text))
   assert.deepEqual(b.rival, { name: 'Ben', score: 70 })
-  await assert.rejects(ana('start_dive', { p_challenge: mine }), /already took/)
+  await assert.rejects(ana('start_dive', { p_challenge: mine }), /already played/)
+  // Ana sends hers on. Ben made these questions, so he cannot take them again for a better score.
+  const { rows: [{ id }] } = await db.query('select id from game.dives where challenge_of = $1', [mine])
+  assert.equal((await ben('challenge_info', { p_dive: id })).taken, true)
+  await assert.rejects(ben('start_dive', { p_challenge: id }), /already played/)
 })
 
 test('Review adds points to the original dive and teaches the game', async () => {
@@ -243,25 +247,25 @@ test('Your challenges keeps the two lists apart and counts new ones until you lo
   assert.equal((await fay('my_profile')).new_challenges, 1)
   assert.equal((await gus('my_profile')).new_challenges, 0)
 
-  const pick = ({ total, won, challenges }) => [total, won, challenges.map(c => [c.name, c.mine, c.theirs, c.pack, c.new])]
+  const pick = ({ total, won, dives }) => [total, won, dives.map(c => [c.name, c.mine, c.theirs, c.pack])]
   assert.deepEqual(pick(await fay('my_challenges', { p_sent: false })), [0, 0, []])
   assert.equal((await fay('my_profile')).new_challenges, 1, 'the other list does not clear it')
-  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, [['Gus', mine, theirs, 'Food', true]]])
+  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, [['Gus', mine, theirs, 'Food']]])
   assert.equal((await fay('my_profile')).new_challenges, 0)
-  assert.equal((await fay('my_challenges', { p_sent: true })).challenges[0].new, false)
-  assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, [['Fay', theirs, mine, 'Food', false]]])
+  assert.ok(!JSON.stringify(await fay('my_challenges', { p_sent: true })).includes(taken), "a friend's dive ID would open their questions")
+  assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, [['Fay', theirs, mine, 'Food']]])
 
   // A guest who took one before a login was needed stays out of the list and the count.
   await db.query('insert into auth.users values ($1, true) on conflict do nothing', [EVE])
   await db.query("insert into game.dives (user_id, challenge_of, score, finished_at) values ($1, $2, 5, now() + interval '1 minute')", [EVE, fays])
   assert.deepEqual([(await fay('my_profile')).new_challenges, (await fay('my_challenges', { p_sent: true })).total], [0, 1])
 
-  // 20 at a time. Fay sent 24 more and Gus took them all.
+  // 6 at a time. Fay sent 24 more and Gus took them all.
   await db.query(`with sent as (insert into game.dives (user_id, score, finished_at) select $1, 1, now() from generate_series(1, 24) returning id)
     insert into game.dives (user_id, challenge_of, score, finished_at) select $2, id, 2, now() - row_number() over () * interval '1 hour' from sent`, [FAY, GUS])
-  const first = await fay('my_challenges', { p_sent: true }), next = await fay('my_challenges', { p_sent: true, p_before: first.challenges.at(-1).finished_at })
-  assert.deepEqual([first.total, first.won, first.challenges.length, next.challenges.length], [25, 1, 20, 5])
-  assert.equal(new Set([...first.challenges, ...next.challenges].map(c => c.id)).size, 25)
+  const first = await fay('my_challenges', { p_sent: true }), next = await fay('my_challenges', { p_sent: true, p_before: first.dives.at(-1).finished_at })
+  assert.deepEqual([first.total, first.won, first.dives.length, next.dives.length], [25, 1, 6, 6])
+  assert.equal(new Set([...first.dives, ...next.dives].map(c => c.finished_at)).size, 12)
   await db.query('delete from auth.users where id = any($1)', [[FAY, GUS, EVE]])
 })
 

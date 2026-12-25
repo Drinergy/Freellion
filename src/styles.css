@@ -254,7 +254,7 @@ dialog .big { margin-top: .5rem; }
 .hanging::before { content: ''; width: 4px; height: 2.5rem; background: var(--edge); }
 .danger { background: #6b1f22; }
 .danger:hover { background: #8f2a2e; }
-button:disabled { opacity: .6; cursor: default; }
+button:disabled, button[aria-disabled='true'] { opacity: .6; cursor: default; }
 .ropes .sprite { max-width: 100%; height: auto; }
 .cast { padding-top: 1.75rem; width: min(100% - 1.5rem, 32rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
 .crew { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .5rem; }
