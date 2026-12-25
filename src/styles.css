@@ -38,12 +38,14 @@ section > * { max-width: 100%; }
 h1, h2 { font-family: var(--pixel); font-weight: 600; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: clamp(2.5rem, 9vw, 4.25rem); }
 h2 { font-size: 1.5rem; }
-h1 .num { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: 700; letter-spacing: -.02em; }
+:is(h1, h2, .crew) .num { font-family: 'Atkinson Hyperlegible', sans-serif; font-weight: 700; letter-spacing: -.02em; } /* the pixel font's 5 looks like an 8 */
 p { text-wrap: pretty; }
 .lead { font-size: 1.25rem; max-width: 28ch; }
 .home .lead { max-width: min(28ch, 66vw); text-wrap: balance; } /* room for the squid on a phone */
 .note { color: var(--soft); font-size: 1rem; }
 .error { background: #6b1f22; padding: .75rem 1rem; clip-path: var(--notch); }
+main > .error:not(:only-child) { position: fixed; inset: auto 1rem 1rem; width: fit-content; margin-inline: auto; z-index: 2; } /* in sight wherever you have scrolled */
+main:has(> .error:not(:only-child)) { padding-bottom: 6rem; } /* so the last buttons can scroll clear of it */
 
 button {
   font: 600 1.125rem/1.2 var(--pixel); color: var(--pale); background: var(--face); border: 0; padding: .7rem 1.1rem;
@@ -158,7 +160,7 @@ input::placeholder { color: var(--soft); opacity: .8; }
 .google:focus-visible { outline-color: var(--deep); }
 
 /* Home: starts just under the waterline and sinks as you scroll */
-main:has(.home) { align-content: start; padding-top: 19svh; }
+main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .home { display: grid; gap: 2.5rem; }
 .logo { display: flex; font-size: clamp(3.5rem, 17vw, 7.5rem); line-height: .9; padding-bottom: .5em; }
 /* One sunlit colour, with the sunset on the underside of each letter */
@@ -196,6 +198,21 @@ main:has(.home) { align-content: start; padding-top: 19svh; }
 .goback { display: flex; align-items: center; gap: .6rem; }
 .logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
 
+/* The profile is a cut through the sea: every zone in its own colours, on one rope, with your lantern at your deepest point */
+.profile { justify-items: stretch; }
+.profile > .goback { justify-self: start; }
+.player { display: flex; align-items: center; gap: 1.25rem; margin-block: .5rem 1rem; }
+.player > .sprite { flex: none; }
+.player > div { display: grid; gap: .6rem; justify-items: start; min-width: 0; }
+.player h1 { overflow-wrap: anywhere; } /* a long name with no spaces */
+.depths { list-style: none; padding: 0; clip-path: var(--notch); margin-bottom: 1rem; }
+.depths > li { position: relative; background: var(--panel); padding: 1rem 1rem 1.25rem 3.25rem; display: grid; gap: .75rem; }
+.depths > li::before { content: ''; position: absolute; left: 1.5rem; width: 4px; inset-block: 0; background: linear-gradient(var(--lamp), var(--lamp)) top / 100% calc(var(--at) * 100%) no-repeat color-mix(in oklab, var(--edge), transparent 55%); }
+.depths > li > .sprite { position: absolute; left: calc(1.5rem + 2px); top: min(var(--at) * 100%, 100% - 1.5rem); translate: -50% -15%; z-index: 1; }
+.depths h3 { font: 600 1.25rem/1.1 var(--pixel); color: var(--accent); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.depths h3 span { font: 400 1rem/1.2 'Atkinson Hyperlegible', sans-serif; color: var(--soft); }
+.depths .ahead h3 { opacity: .75; }
+
 /* A lantern comes down on a rope. It waits a moment, so a fast load shows nothing. */
 .loading { position: fixed; inset: 0 0 auto; display: grid; justify-items: center; gap: 1.25rem; font: 600 1.25rem/1.2 var(--pixel); animation: appear .3s step-end backwards; }
 .line { display: grid; justify-items: center; }
@@ -232,16 +249,16 @@ dialog .big { margin-top: .5rem; }
 button:disabled { opacity: .6; cursor: default; }
 .ropes .sprite { max-width: 100%; height: auto; }
 .cast { padding-top: 1.75rem; width: min(100% - 1.5rem, 32rem); max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
-.cast ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .5rem; }
-.cast li button { width: 100%; height: 100%; padding: .5rem .3rem; display: grid; justify-items: center; align-content: center; gap: .4rem; font-size: .9375rem; }
-.cast li button > span { display: block; }
-.cast li button > span::first-letter { text-transform: uppercase; }
-.cast li .sprite { box-sizing: border-box; width: 100%; height: 3rem; padding: .3rem; }
-.cast li button:enabled .sprite, .icon:not(.mute) .sprite { background: color-mix(in oklab, var(--edge), white 15%); }
+.crew { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: .5rem; }
+.crew li button { width: 100%; height: 100%; padding: .5rem .3rem; display: grid; justify-items: center; align-content: center; gap: .4rem; font-size: .9375rem; }
+.crew li button > span { display: block; }
+.crew li button > span::first-letter { text-transform: uppercase; }
+.crew li .sprite { box-sizing: border-box; width: 100%; height: 3rem; padding: .3rem; }
+.crew li button:enabled .sprite, .icon:not(.mute) .sprite { background: color-mix(in oklab, var(--edge), white 15%); }
 .icon:not(.mute):hover .sprite { background: color-mix(in oklab, var(--edge), white 40%); }
-.cast li button[aria-pressed='true'] { background: var(--accent); color: var(--deep); }
-.cast li button:disabled { opacity: 1; color: var(--soft); background: none; }
-.cast li button:disabled .sprite { filter: grayscale(1) brightness(.35); }
+.crew li button[aria-pressed='true'] { background: var(--accent); color: var(--deep); }
+.crew li button:disabled { opacity: 1; color: var(--soft); background: none; }
+.crew li button:disabled .sprite { filter: grayscale(1) brightness(.35); }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: drop .35s steps(7); } }
 @keyframes drop { from { translate: 0 -3rem; opacity: 0; } }
 .page table { border-collapse: collapse; width: 100%; text-align: left; }

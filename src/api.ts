@@ -63,6 +63,7 @@ export function logInLocally(existing: boolean) {
 }
 
 export async function logOut() {
+  history.replaceState(null, '') // the next player starts at home, not on a profile
   if (supabase) await supabase.auth.signOut()
   localStorage.removeItem('character')
   for (const key of ['player', 'guest', 'dive', 'result']) sessionStorage.removeItem(key)
