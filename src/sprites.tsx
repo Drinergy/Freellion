@@ -49,6 +49,11 @@ export function Sprite({ art, size = 4 }: { art: string[]; size?: number }) {
   )
 }
 
+const ARROW = ['...w.....', '..ww.....', '.wwwwwwww', 'wwwwwwwww', '.wwwwwwww', '..ww.....', '...w.....']
+export const Back = ({ to, onClick }: { to: string; onClick: () => void }) => (
+  <button className="goback" autoFocus onClick={onClick}><Sprite art={ARROW} size={2} /> {to}</button>
+)
+
 export const Loading = ({ children }: { children?: React.ReactNode }) => (
   <div className="loading" role="status">
     <div className="line"><Sprite art={LANTERN} size={8} /></div>

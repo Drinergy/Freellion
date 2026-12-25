@@ -4,6 +4,7 @@ import { CharacterPicker } from './Character'
 import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
 import { Home } from './Home'
+import { Logbook } from './Logbook'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
@@ -19,7 +20,7 @@ if (challenged) {
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Screen = { at: 'home' } | { at: 'dive' | 'result'; dive: string }
+type Screen = { at: 'home' | 'logbook' } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
   const [user, setUser] = useState<string | null>(supabase ? null : '') // null until Supabase has checked for a session
@@ -29,7 +30,7 @@ export function App() {
   const [quiet, setQuiet] = useState(isMuted())
   const [screen, setScreen] = useState<Screen>(() => {
     const dive = sessionStorage.getItem('dive'), result = sessionStorage.getItem('result')
-    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: 'home' }
+    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state ? 'logbook' : 'home' }
   })
 
   const refresh = useCallback(() => { setError(''); return api.profile().then(setProfile, e => setError(e.message)) }, [])
@@ -58,7 +59,14 @@ export function App() {
     api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
   }
 
-  const home = () => { sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
+  const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
+  // Your dives and the dive opened from it are steps in the browser's history, so a phone's Back button works there.
+  const logbook = () => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === 'logbook' ? s : { at: 'logbook' }) }
+  useEffect(() => {
+    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? logbook() : home() } // never out of a running dive
+    addEventListener('popstate', move)
+    return () => removeEventListener('popstate', move)
+  }, [])
   const starting = useRef(false)
   const start = async (pack: string | null, challenge?: string) => {
     if (starting.current) return // a double click is one dive
@@ -88,8 +96,9 @@ export function App() {
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
           : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
-          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onHome={home} />
-          : <Home profile={profile} me={me} onStart={start} />}
+          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
+          : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
+          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { history.pushState({ dive: '' }, ''); logbook() }} />}
       </main>
     </>
   )

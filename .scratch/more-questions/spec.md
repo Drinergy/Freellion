@@ -102,7 +102,7 @@ There is one seam, and it already exists: the real migrations and seed loaded in
 
 - Growing the packs to 50 Prompts. That is the next release.
 - New packs, and a Filipino pack or Filipino Prompts.
-- Showing who took your Challenge, a Logbook of Freellions, and a Daily Dive.
+- Showing who took your Challenge, a collection of Freellions, and a Daily Dive.
 - Hints, categories or examples shown under a Prompt during a Dive.
 - Changes to scoring, the clock, Tiers or Drift.
 

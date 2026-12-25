@@ -6,7 +6,7 @@ Freellion is a free trivia game you play in the browser. It’s like Family Feud
 
 **Play it at [best-freellion.vercel.app](https://best-freellion.vercel.app).**
 
-There are 270 questions in 9 packs, and you can play without an account. Log in with Google to join the leaderboard and challenge friends. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
+There are 270 questions in 9 packs, and you can play without an account. Log in with Google to keep your dives, join the leaderboard and challenge friends. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
 
 Freellion was inspired by [krillion.io](https://krillion.io) and is not connected to it. The code, art and questions are our own.
 
@@ -53,7 +53,7 @@ For a new version, change `version` in `package.json` and add its notes to `chan
    cat supabase/migrations/*.sql supabase/seed.sql | psql "YOUR_CONNECTION_STRING" -v ON_ERROR_STOP=1 -1 -f -
    ```
 
-2. **Google sign-in**: in Google Cloud, create an OAuth client of type "Web application". Its redirect address is shown in Supabase under Authentication, Providers, Google. Paste the client ID and secret there. In the same Authentication settings, turn on anonymous sign-ins (guests need it) and manual linking (it keeps a guest's dives when they log in).
+2. **Google sign-in**: in Google Cloud, create an OAuth client of type "Web application". Its redirect address is shown in Supabase under Authentication, Providers, Google. Paste the client ID and secret there. In the same Authentication settings, turn on anonymous sign-ins (guests need it) and leave manual linking off.
 3. **Vercel**: import this repository. Vercel recognises Vite, so keep its build settings. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables.
 4. In Supabase, under Authentication, URL Configuration, set the Site URL to your Vercel address.
 5. Change the name and the contact link in `privacy/index.html` and `terms/index.html` to your own, and replace `best-freellion.vercel.app` everywhere with your address.

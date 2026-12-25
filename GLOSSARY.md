@@ -29,8 +29,12 @@ Everyone who has logged in. They share one leaderboard.
 _Avoid_: Team, party, room
 
 **Guest**:
-Someone who plays without logging in. A Guest can finish Dives and take a Challenge, but is not on the leaderboard and cannot send a Challenge. Logging in keeps their Dives.
+Someone who plays without logging in. A Guest can finish Dives and take a Challenge, but is not on the leaderboard and cannot send a Challenge. Their Dives stay with the Guest: logging in starts a new player.
 _Avoid_: Anonymous user, visitor
+
+**Logbook**:
+The finished Dives of one logged-in player, newest first. Only that player can open it. Players see it as "Your dives".
+_Avoid_: History, past games
 
 **Challenge**:
 A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score.

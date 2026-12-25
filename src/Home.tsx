@@ -11,7 +11,7 @@ import { zoneAt, ZONES } from './zones'
 
 const CROWN = ['y..y..y', 'yy.y.yy', 'yyyyyyy', 'yeyyyey']
 
-export function Home({ profile, me, onStart }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void }) {
+export function Home({ profile, me, onStart, onLogbook }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onLogbook: () => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
@@ -50,9 +50,9 @@ export function Home({ profile, me, onStart }: { profile: Profile; me: Creature;
         ))}</div>
       </section>
       {profile.guest
-        ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to hang your squid here and challenge friends." /></section>
+        ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
         : <>
-          <Board me={me} />
+          <Board me={me} onLogbook={onLogbook} />
           <section>
             <div className="row">
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s like Family Feud. You dive deeper the rarer your answer.', location.origin))}>Invite friends</button>
@@ -92,7 +92,7 @@ function DeleteAccount({ name, me }: { name: string; me: Creature }) {
   )
 }
 
-function Board({ me }: { me: Creature }) {
+function Board({ me, onLogbook }: { me: Creature; onLogbook: () => void }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [span, setSpan] = useState<'week' | 'all'>('week')
@@ -118,6 +118,7 @@ function Board({ me }: { me: Creature }) {
           <span className="where">{ZONES[zoneAt(r[span]! * 10)].name}</span>
         </li>
       ))}</ol>}
+      <button onClick={onLogbook}>Your dives</button>
     </section>
   )
 }

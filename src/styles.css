@@ -133,7 +133,7 @@ input::placeholder { color: var(--soft); opacity: .8; }
 @keyframes glint { 50% { color: #fff; } }
 @keyframes arrive { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .met { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-.met .sprite, .creatures .sprite { box-sizing: content-box; padding: .4rem; background: color-mix(in oklab, var(--edge), white 15%); }
+.met .sprite, .creatures .sprite, .logbook .sprite { box-sizing: content-box; padding: .4rem; background: color-mix(in oklab, var(--edge), white 15%); }
 .creatures { display: grid; gap: .75rem; width: 100%; }
 .creatures ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; }
 .creatures li { display: grid; gap: .4rem; justify-items: center; align-content: end; }
@@ -189,6 +189,12 @@ main:has(.home) { align-content: start; padding-top: 19svh; }
 .ropes .who { max-width: 100%; margin-top: .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ropes b { font-size: 1.25rem; line-height: 1.2; }
 .boardhead [role='group'] { display: flex; gap: .4rem; }
+
+/* Your own dives hang the same way, in rows that fill the page */
+.logbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1.5rem 0; border: 0; overflow: visible; }
+.logbook li { border-top: 4px solid var(--line); padding-inline: .25rem; }
+.goback { display: flex; align-items: center; gap: .6rem; }
+.logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
 
 /* A lantern comes down on a rope. It waits a moment, so a fast load shows nothing. */
 .loading { position: fixed; inset: 0 0 auto; display: grid; justify-items: center; gap: 1.25rem; font: 600 1.25rem/1.2 var(--pixel); animation: appear .3s step-end backwards; }
