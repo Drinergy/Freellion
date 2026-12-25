@@ -50,6 +50,15 @@ export const scene = {
   meter: (el: HTMLElement | null) => { meter = el },
 }
 
+// Scrolling the page down sinks the squid, until the last line is this many metres down. Returns how to stop.
+export function followScroll(metres: number) {
+  const dip = () => scene.sink(Math.min(1, Math.max(0, scrollY) / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * metres)
+  dip()
+  scene.play(true)
+  addEventListener('scroll', dip, { passive: true })
+  return () => { removeEventListener('scroll', dip); scene.play(false) }
+}
+
 export function startScene(canvas: HTMLCanvasElement) {
   const g = canvas.getContext('2d')!
   const dark = document.createElement('canvas')

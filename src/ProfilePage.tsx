@@ -1,13 +1,39 @@
-import { useRef, useState } from 'react'
-import { api, logOut } from './api'
-import type { Creature } from './creatures'
+import { useEffect, useRef, useState } from 'react'
+import { api, logOut, type Profile } from './api'
+import { NameForm } from './App'
+import { LANTERN } from './art'
+import { Crew } from './Character'
+import { CHARACTERS, CREATURES, metBy, type Creature } from './creatures'
+import { followScroll } from './scene'
 import { Back, Sprite } from './sprites'
+import { zoneAt, zoneEnd, ZONES } from './zones'
 
-export function ProfilePage({ name, me, onHome }: { name: string; me: Creature; onHome: () => void }) {
+export function ProfilePage({ profile, me, refresh, onPick, onHome }: { profile: Profile; me: Creature; refresh: () => Promise<void>; onPick: (c: Creature) => void; onHome: () => void }) {
+  const name = profile.name!, { deepest } = profile, here = zoneAt(deepest)
+  const [dives, setDives] = useState<number | null>(null)
+  const [renaming, setRenaming] = useState(false)
+  useEffect(() => { refresh(); api.dives().then(d => setDives(d.total), () => {}) }, []) // without the count, the line is only shorter
+  useEffect(() => followScroll(deepest), [deepest]) // scrolling down takes you as deep as you have been
   return (
-    <section>
-      <div className="player"><Sprite art={me.art} size={me.art[0].length > 20 ? 3 : 5} /><h1>{name}</h1></div>
+    <section className="profile">
       <Back to="Home" onClick={onHome} />
+      <div className="player">
+        <Sprite art={me.art} size={me.art[0].length > 20 ? 3 : 6} />
+        {renaming
+          ? <NameForm name={name} onDone={() => refresh().then(() => setRenaming(false))}><button type="button" className="link" onClick={() => setRenaming(false)}>Cancel</button></NameForm>
+          : <div><h1>{name}</h1><button className="link" onClick={() => setRenaming(true)}>Change name</button></div>}
+      </div>
+      <h2>{deepest ? <>You’ve been <span className="num">{deepest.toLocaleString('en')} m</span> down</> : 'You haven’t gone down yet'}</h2>
+      <p>{deepest
+        ? <>{metBy(deepest).length} of {CREATURES.length} creatures met{dives !== null && ` in ${dives.toLocaleString('en')} ${dives === 1 ? 'dive' : 'dives'}`}. Pick one you’ve met to play as it.</>
+        : `${CREATURES.length} creatures live down here. Meet one on a dive to play as it.`}</p>
+      <ol className="depths">{ZONES.map((z, i) => (
+        <li key={z.name} data-zone={i} className={i > here ? 'ahead' : ''} style={{ '--at': i < here ? 1 : i > here ? 0 : (deepest - z.from) / (zoneEnd(i) - z.from) } as React.CSSProperties}>
+          {i === here && <Sprite art={LANTERN} size={4} />}
+          <h3>{z.name} <span>{z.from.toLocaleString('en')} m</span></h3>
+          <Crew of={CHARACTERS.filter(c => zoneAt(c.depth) === i)} me={me} deepest={deepest} onPick={onPick} />
+        </li>
+      ))}</ol>
       <div className="row">
         <button className="link" onClick={logOut}>Log out</button>
         <DeleteAccount name={name} me={me} />

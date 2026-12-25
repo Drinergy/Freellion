@@ -4,7 +4,7 @@ import { api, type Challenge, type Profile, type Row } from './api'
 import { LogIn } from './App'
 import { SQUID } from './art'
 import { characterOf, type Creature } from './creatures'
-import { scene } from './scene'
+import { followScroll } from './scene'
 import { share } from './share'
 import { PACK_ART, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
@@ -17,13 +17,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
   const [invite, setInvite] = useState('')
   useEffect(() => { if (id) api.challenge(id).then(setChallenge, () => {}) }, [id])
   // Scrolling down Home is a dive too: its last line is always 650 m down, among the whales.
-  useEffect(() => {
-    const dip = () => scene.sink(Math.min(1, Math.max(0, scrollY) / Math.max(1, document.documentElement.scrollHeight - innerHeight)) * 650)
-    dip()
-    scene.play(true)
-    addEventListener('scroll', dip, { passive: true })
-    return () => { removeEventListener('scroll', dip); scene.play(false) }
-  }, [])
+  useEffect(() => followScroll(650), [])
   return (
     <div className="home">
       <section>

@@ -56,6 +56,7 @@ export function App() {
   const loaded = !!profile
   useEffect(() => { if (profile) play(characterOf(profile.character)) }, [loaded])
   const pick = (c: Creature) => {
+    if (c === me) return
     play(c)
     setError('')
     api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
@@ -101,7 +102,7 @@ export function App() {
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
-          : screen.at === 'profile' && !profile.guest ? <ProfilePage name={profile.name!} me={me} onHome={() => history.back()} />
+          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onHome={() => history.back()} />
           : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>
     </>
@@ -136,7 +137,9 @@ const GoogleLogo = () => (
   </svg>
 )
 
-function Name({ onDone }: { onDone: () => void }) {
+const Name = ({ onDone }: { onDone: () => void }) => <section><h1>What’s your name?</h1><NameForm onDone={onDone} /></section>
+
+export function NameForm({ name, onDone, children }: { name?: string; onDone: () => void; children?: React.ReactNode }) {
   const [error, setError] = useState('')
   // onSubmit, not a form action: React clears the fields after an action, even a failed one.
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -144,13 +147,10 @@ function Name({ onDone }: { onDone: () => void }) {
     try { await api.setName(String(new FormData(e.currentTarget).get('name'))); onDone() } catch (e) { setError((e as Error).message) }
   }
   return (
-    <section>
-      <h1>What’s your name?</h1>
-      <form onSubmit={submit} className="stack">
-        <label>Shown on the leaderboard<input name="name" required maxLength={24} autoComplete="nickname" autoFocus /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="big">Save name</button>
-      </form>
-    </section>
+    <form onSubmit={submit} className="stack">
+      <label>Shown on the leaderboard<input name="name" required maxLength={24} autoComplete="nickname" autoFocus defaultValue={name} /></label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row"><button className="big">Save name</button>{children}</div>
+    </form>
   )
 }
