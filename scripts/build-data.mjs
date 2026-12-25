@@ -120,7 +120,10 @@ for (const p of prompts) {
   }
   // Short words get no typo allowance, so "apples" would miss "Apple".
   if (p.plural) for (const a of answers) a.aliases.push(plural(a.label))
-  if (p.id === 'bra-hotel') for (const a of answers) a.aliases.push(a.label.replace(/ hotels?$/i, '') + ' Hotel')
+  if (p.id === 'bra-hotel') for (const a of answers) {
+    const name = a.label.replace(/^hotel | hotels?$/gi, '')
+    a.aliases.push(`${name} Hotel`, `Hotel ${name}`)
+  }
   lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, like: p.like, answers }))
   console.log(p.id.padEnd(20), String(answers.length).padStart(4), '|', answers.slice(0, 5).map(a => a.label).join(', '), '...', answers.slice(-3).map(a => a.label).join(', '))
 }

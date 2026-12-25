@@ -113,7 +113,7 @@ create or replace function game.match(p_prompt text, p_norm text) returns setof 
 language plpgsql stable set search_path = ''
 as $$
 -- "Hotel" does not count as length: "Cebu Hotel" is not a typo of "Nobu Hotel".
-declare v_len int := char_length(regexp_replace(p_norm, 'hotels?$', '')) - char_length(p_norm);
+declare v_len int := char_length(regexp_replace(p_norm, '^hotel|hotels?$', '', 'g')) - char_length(p_norm);
 begin
   return query select s.answer_id from game.spellings s where s.prompt_id = p_prompt and s.norm = p_norm;
   if found then return; end if;
