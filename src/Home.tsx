@@ -52,9 +52,10 @@ export function Home({ profile, me, onStart, onLogbook }: { profile: Profile; me
       {profile.guest
         ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
         : <>
-          <Board me={me} onLogbook={onLogbook} />
+          <Board me={me} />
           <section>
             <div className="row">
+              <button onClick={onLogbook}>Your dives</button>
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s like Family Feud. You dive deeper the rarer your answer.', location.origin))}>Invite friends</button>
               <button className="link" onClick={logOut}>Log out</button>
               <DeleteAccount name={profile.name!} me={me} />
@@ -92,7 +93,7 @@ function DeleteAccount({ name, me }: { name: string; me: Creature }) {
   )
 }
 
-function Board({ me, onLogbook }: { me: Creature; onLogbook: () => void }) {
+function Board({ me }: { me: Creature }) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [span, setSpan] = useState<'week' | 'all'>('week')
@@ -118,7 +119,6 @@ function Board({ me, onLogbook }: { me: Creature; onLogbook: () => void }) {
           <span className="where">{ZONES[zoneAt(r[span]! * 10)].name}</span>
         </li>
       ))}</ol>}
-      <button onClick={onLogbook}>Your dives</button>
     </section>
   )
 }
