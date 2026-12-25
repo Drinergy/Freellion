@@ -48,7 +48,7 @@ export function App() {
     addEventListener('click', tap)
     return () => removeEventListener('click', tap)
   }, [])
-  useEffect(() => { scrollTo(0, 0) }, [screen]) // Home can be left while scrolled down. Braces matter: scrollTo returns a promise in new browsers
+  useEffect(() => { scrollTo(0, 0); setError('') }, [screen]) // Home can be left while scrolled down. Braces matter: scrollTo returns a promise in new browsers
   useEffect(() => { if (user !== null) refresh() }, [user, refresh])
 
   const play = (c: Creature) => { scene.setCharacter(c); setMe(c) }
