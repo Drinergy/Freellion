@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { api, type Logbook as Data } from './api'
 import { CHARACTERS } from './creatures'
 import { Result } from './Result'
-import { scene } from './scene'
 import { Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
@@ -17,8 +16,8 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [open, setOpen] = useState('')
-  const [last, setLast] = useState('') // coming back puts you on the dive you had open
+  const [open, setOpen] = useState<string>(history.state?.dive ?? '')
+  const [last, setLast] = useState(open) // coming back puts you on the dive you had open
   const load = async (before?: string) => {
     setBusy(true)
     setError('')
@@ -27,9 +26,14 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
       setData(old => before && old ? { ...page, dives: [...old.dives, ...page.dives] } : page)
     } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
   }
-  useEffect(() => { load() }, [])
+  const show = () => { const { dive = '' } = history.state ?? {}; setOpen(dive); if (dive) setLast(dive) }
+  useEffect(() => {
+    load()
+    addEventListener('popstate', show)
+    return () => removeEventListener('popstate', show)
+  }, [])
 
-  if (open) return <Result dive={open} guest={false} onAgain={onStart} back="Back to your dives" onBack={() => { scene.sink(0); setOpen('') }} />
+  if (open) return <Result dive={open} guest={false} onAgain={onStart} back="Back to your dives" onBack={() => history.back()} />
   if (!data && !error) return <Loading />
   return (
     <section>
@@ -45,7 +49,7 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
         const metres = d.score * 10, zone = zoneAt(metres)
         return (
           <li key={d.id} data-zone={zone} style={{ '--depth': d.score / 700 } as React.CSSProperties}>
-            <button autoFocus={d.id === last} onClick={() => { setLast(d.id); setOpen(d.id) }}>
+            <button autoFocus={d.id === last} onClick={() => { history.pushState({ dive: d.id }, ''); show() }}>
               <Sprite art={CHARACTERS.findLast(c => c.depth <= metres)!.art} size={2} />
               <b>{metres.toLocaleString('en')} m</b>
               <span className="where">{ZONES[zone].name}</span>

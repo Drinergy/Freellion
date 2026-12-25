@@ -30,7 +30,7 @@ export function App() {
   const [quiet, setQuiet] = useState(isMuted())
   const [screen, setScreen] = useState<Screen>(() => {
     const dive = sessionStorage.getItem('dive'), result = sessionStorage.getItem('result')
-    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: 'home' }
+    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state ? 'logbook' : 'home' }
   })
 
   const refresh = useCallback(() => { setError(''); return api.profile().then(setProfile, e => setError(e.message)) }, [])
@@ -59,7 +59,14 @@ export function App() {
     api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
   }
 
-  const home = () => { sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
+  const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
+  // Your dives and the dive opened from it are steps in the browser's history, so a phone's Back button works there.
+  const logbook = () => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === 'logbook' ? s : { at: 'logbook' }) }
+  useEffect(() => {
+    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? logbook() : home() } // never out of a running dive
+    addEventListener('popstate', move)
+    return () => removeEventListener('popstate', move)
+  }, [])
   const starting = useRef(false)
   const start = async (pack: string | null, challenge?: string) => {
     if (starting.current) return // a double click is one dive
@@ -90,8 +97,8 @@ export function App() {
           : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} back="Home" onBack={home} />
-          : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={home} />
-          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { scene.sink(0); setScreen({ at: 'logbook' }) }} />}
+          : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
+          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { history.pushState({ dive: '' }, ''); logbook() }} />}
       </main>
     </>
   )
