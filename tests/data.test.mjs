@@ -24,7 +24,7 @@ const packs = {
     everyday: [
       ['food-pasta', 'penne', 'Penne', 0],
       ['food-fruit', 'apples', 'Apple', 0], ['food-fruit', 'pinya', 'Pineapple', 0], ['food-fruit', 'langka', 'Jackfruit', 2],
-      ['food-vegetable', 'potatoes', 'Potato', 0], ['food-vegetable', 'talong', 'Eggplant', 1],
+      ['food-vegetable', 'potatoes', 'Potato', 0], ['food-vegetable', 'taros', 'Taro', 2], ['food-vegetable', 'talong', 'Eggplant', 1],
       ['food-nut', 'peanuts', 'Peanut', 0], ['food-nut', 'almond', 'Almond', 0],
       ['food-potato', 'fries', 'French fries', 0], ['food-potato', 'mashed potatoes', 'Mashed potato', 0],
       ['food-japanese', 'sushi', 'Sushi', 0], ['food-japanese', 'karage', 'Karaage', 2],
@@ -134,10 +134,10 @@ const packs = {
   animals: {
     sets: {},
     everyday: [
-      ['ani-mammal', 'dog', 'Dog', 0], ['ani-mammal', 'carabao', 'Water buffalo', 1], ['ani-mammal', 'orca', 'Killer whale', 1],
+      ['ani-mammal', 'dog', 'Dog', 0], ['ani-mammal', 'wolves', 'Wolf', 1], ['ani-mammal', 'carabao', 'Water buffalo', 1], ['ani-mammal', 'orca', 'Killer whale', 1],
       ['ani-reptile', 'crocodile', 'Crocodile', 0], ['ani-reptile', 'butiki', 'House gecko', 2],
       ['ani-amphibian', 'palaka', 'Frog', 0], ['ani-amphibian', 'axolotl', 'Axolotl', 1],
-      ['ani-rodent', 'mouse', 'Mouse', 0], ['ani-rodent', 'capybara', 'Capybara', 1],
+      ['ani-rodent', 'mouse', 'Mouse', 0], ['ani-rodent', 'field mice', 'Field mouse', 2], ['ani-rodent', 'capybara', 'Capybara', 1],
       ['ani-marsupial', 'kangaroo', 'Kangaroo', 0], ['ani-marsupial', 'tasmanian devil', 'Tasmanian devil', 1],
       ['ani-lizard', 'gecko', 'Gecko', 0], ['ani-lizard', 'bayawak', 'Monitor lizard', 1],
       ['ani-turtle', 'pawikan', 'Sea turtle', 0], ['ani-turtle', 'leatherback', 'Leatherback sea turtle', 1],
@@ -150,7 +150,7 @@ const packs = {
       ['ani-hoofed', 'horse', 'Horse', 0], ['ani-hoofed', 'giraffe', 'Giraffe', 1],
       ['ani-cattle', 'wagyu', 'Wagyu', 0], ['ani-cattle', 'holstein', 'Holstein Friesian cattle', 1],
       ['ani-rabbit', 'holland lop', 'Holland Lop', 0], ['ani-rabbit', 'angora', 'Angora rabbit', 1],
-      ['ani-crustacean', 'hipon', 'Shrimp', 0], ['ani-crustacean', 'crawfish', 'Crayfish', 1],
+      ['ani-crustacean', 'hipon', 'Shrimp', 0], ['ani-crustacean', 'woodlice', 'Woodlouse', 2], ['ani-crustacean', 'crawfish', 'Crayfish', 1],
       ['ani-extinct', 'dodo', 'Dodo', 0], ['ani-extinct', 't rex', 'Tyrannosaurus', 0], ['ani-extinct', 'tasmanian tiger', 'Thylacine', 1],
     ],
     refused: [
