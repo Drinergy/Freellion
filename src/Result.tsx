@@ -4,12 +4,13 @@ import { LogIn } from './App'
 import { CREATURES, metBy } from './creatures'
 import { scene } from './scene'
 import { share } from './share'
-import { Loading, Sprite } from './sprites'
+import { Back, Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
 const STATUS = { pending: 'Sent for review', approved: 'Approved', denied: 'Not accepted' }
 
-export function Result({ dive, guest, onAgain, back, onBack }: { dive: string; guest: boolean; onAgain: (pack: string | null) => void; back: string; onBack: () => void }) {
+// Without onAgain it is an old dive, opened from Your dives: there is only the way back.
+export function Result({ dive, guest, onAgain, onBack }: { dive: string; guest: boolean; onAgain?: (pack: string | null) => void; onBack: () => void }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [link, setLink] = useState('')
@@ -20,7 +21,7 @@ export function Result({ dive, guest, onAgain, back, onBack }: { dive: string; g
   const send = async (id: number) => {
     try { await api.sendForReview(id); setData(await api.result(dive)) } catch (e) { setError((e as Error).message) }
   }
-  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onBack}>{back}</button></p> : <Loading />
+  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onBack}>{onAgain ? 'Home' : 'Back to your dives'}</button></p> : <Loading />
   const { score, rival, steps } = data
   return (
     <section>
@@ -31,11 +32,11 @@ export function Result({ dive, guest, onAgain, back, onBack }: { dive: string; g
         {rival && (score > rival.score ? ` You beat ${rival.name} by ${score - rival.score}.` : score === rival.score ? ` A tie with ${rival.name}.` : ` ${rival.name} is still ${rival.score - score} ahead.`)}
       </p>
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="row">
+      {!onAgain ? <Back to="Back to your dives" onClick={onBack} /> : <div className="row">
         <button className="big" autoFocus onClick={() => onAgain(data.pack)}>Dive again</button>
         {!guest && <button onClick={async () => setLink(await share(`I scored ${score} on Freellion. Same seven questions, your turn.`, `${location.origin}/?challenge=${dive}`))}>Challenge a friend</button>}
-        <button onClick={onBack}>{back}</button>
-      </div>
+        <button onClick={onBack}>Home</button>
+      </div>}
       <p className="note" role="status">{link}</p>
       {guest && <LogIn why="You played this dive as a guest, so it won’t move to your account. Log in before your next one to keep it, join the leaderboard and challenge friends." />}
       <Met metres={score * 10} />

@@ -11,7 +11,7 @@ Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md
 - **Typos**: 1 edit from 5 letters, 2 from 9. The matched answer is shown. A tie asks for a retype.
 - **Pending Answers**: sent from the end screen, settled in a Review run through Claude Code (`npm run review`). Approval adds points to the original Dive.
 - **Together**: leaderboard (this week, all time) and Challenge links, one attempt per friend.
-- **Logbook**: a player who logged in can open their finished Dives from Home, newest first, 20 at a time. Each opens its result. Only they can see it, and a single Dive cannot be deleted.
+- **Logbook**: a player who logged in can open their finished Dives from Home, newest first, 20 at a time. Each opens its result, with only a way back: no new Dive or Challenge from there. Only they can see it, and a single Dive cannot be deleted.
 - **Accounts**: a player who logged in can delete their account from Home. This also deletes their Dives and Challenges.
 - **Home**: logo, one-line description, start button, packs in a 3 by 3 grid, leaderboard. No mini-game. Scrolling to the end sinks the squid to 650 m on every screen size.
 - **Characters**: the squid from the start, plus the twelve creatures, each unlocked by reaching its depth in any Dive, finished or not. Unlocks come from the best score in the database. The choice is saved in the database, follows the player to other devices and shows on the leaderboard. The picker sits beside Sound at the top right, and is hidden during a Dive.

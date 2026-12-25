@@ -96,7 +96,7 @@ export function App() {
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
           : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
-          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} back="Home" onBack={home} />
+          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
           : <Home profile={profile} me={me} onStart={start} onLogbook={() => { history.pushState({ dive: '' }, ''); logbook() }} />}
       </main>
