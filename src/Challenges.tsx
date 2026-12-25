@@ -28,7 +28,7 @@ export function Challenges({ me, onBack }: { me: Creature; onBack: () => void })
 function Duels({ sent, me, seen, onSeen }: { sent: boolean; me: Creature; seen: string; onSeen: (at: string) => void }) {
   const { data, error, retry, ...turn } = usePages(SIZE, async before => {
     const page = await api.challenges(sent, before)
-    onSeen(page.seen)
+    if (sent) onSeen(page.seen) // the other list could answer first, with the time this visit just set
     return page
   })
   if (!data && !error) return <Loading />
