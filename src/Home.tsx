@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react'
 import { version } from '../package.json'
 import { api, type Challenge, type Profile, type Row } from './api'
-import { LogIn } from './App'
+import { LogIn, type Page } from './App'
 import { SQUID } from './art'
 import { characterOf, type Creature } from './creatures'
 import { followScroll } from './scene'
 import { share } from './share'
-import { PACK_ART, Sprite } from './sprites'
+import { CROWN, PACK_ART, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
-const CROWN = ['y..y..y', 'yy.y.yy', 'yyyyyyy', 'yeyyyey']
-
-export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onVisit: (page: 'logbook' | 'profile') => void }) {
+export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onVisit: (page: Page) => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
   const [invite, setInvite] = useState('')
@@ -27,8 +25,13 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
         <p className="lead">It’s like Family Feud. You dive deeper the rarer your answer.</p>
         {challenge && !challenge.mine && (
           <div className="challenge">
-            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already took this challenge.' : 'You get the same seven questions.'}</p>
-            {!challenge.taken && <button className="big" onClick={() => onStart(null, id!)}>Beat {challenge.name}</button>}
+            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already played these seven questions.' : 'You get the same seven questions.'}</p>
+            {!challenge.taken && (profile.guest
+              ? <LogIn why={`Log in to take this challenge. ${challenge.name} will see your player name and score.`} />
+              : <>
+                <button className="big" onClick={() => onStart(null, id!)}>Beat {challenge.name}</button>
+                <p className="note">{challenge.name} will see your player name and score.</p>
+              </>)}
           </div>
         )}
         <button className="big start" onClick={() => onStart(null)}>Start an Infinite dive</button>
@@ -50,7 +53,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
           <section>
             <div className="row">
               <button onClick={() => onVisit('logbook')}>Your dives</button>
-              <button onClick={() => onVisit('profile')}>Your profile</button>
+              <button onClick={() => onVisit('profile')}>Your profile{profile.new_challenges > 0 && ` (${profile.new_challenges} new)`}</button>
               <button onClick={async () => setInvite(await share('Play Freellion with me. It’s like Family Feud. You dive deeper the rarer your answer.', location.origin))}>Invite friends</button>
             </div>
             <p className="note" role="status">{invite}</p>

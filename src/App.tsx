@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, logIn, logInLocally, supabase, type Profile } from './api'
+import { Challenges } from './Challenges'
 import { CharacterPicker } from './Character'
 import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
+import { Freellions } from './Freellions'
 import { Home } from './Home'
 import { Logbook } from './Logbook'
 import { ProfilePage } from './ProfilePage'
@@ -11,17 +13,15 @@ import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
 import { Loading, Sprite } from './sprites'
 
-// A challenge link has to survive the trip to Google and back.
+// A challenge link has to survive the trip to Google and back. It stays in the address until its dive starts,
+// because a chat app's browser may refuse Google, and its "Open in browser" only takes the address along.
 const challenged = new URLSearchParams(location.search).get('challenge')
-if (challenged) {
-  sessionStorage.setItem('challenge', challenged)
-  history.replaceState(null, '', '/')
-}
+if (challenged) sessionStorage.setItem('challenge', challenged)
 
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Page = 'logbook' | 'profile'
+export type Page = 'logbook' | 'profile' | 'challenges' | 'freellions'
 type Screen = { at: 'home' | Page } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
@@ -71,7 +71,7 @@ export function App() {
   }
 
   const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
-  // Your dives, a dive opened from it and the profile are steps in the browser's history, so a phone's Back button works there.
+  // Every Page, and a dive opened from Your dives, are steps in the browser's history, so a phone's Back button works there.
   const show = (at: Page) => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === at ? s : { at }) }
   const visit = (at: Page) => { history.pushState({ at }, ''); show(at) }
   useEffect(() => {
@@ -88,7 +88,7 @@ export function App() {
       const dive = await api.startDive(pack, challenge)
       sessionStorage.setItem('dive', dive)
       sessionStorage.removeItem('result')
-      if (challenge) sessionStorage.removeItem('challenge')
+      if (challenge) { sessionStorage.removeItem('challenge'); history.replaceState(history.state, '', '/') }
       scene.sink(0)
       setScreen({ at: 'dive', dive })
     } catch (e) { setError((e as Error).message) } finally { starting.current = false }
@@ -110,7 +110,9 @@ export function App() {
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
-          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onHome={() => history.back()} />
+          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onVisit={visit} onHome={() => history.back()} />
+          : screen.at === 'challenges' && !profile.guest ? <Challenges me={me} onBack={() => history.back()} />
+          : screen.at === 'freellions' && !profile.guest ? <Freellions packs={profile.packs} onBack={() => history.back()} />
           : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>
     </>
@@ -129,6 +131,7 @@ export function LogIn({ why }: { why: string }) {
             <button onClick={() => logInLocally(true)}>Log in as test player 1</button>
           </div>}
       <p className="note">By logging in, you agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</p>
+      <p className="note">If Google does not open here, open this page in Safari or Chrome.</p>
       {!supabase && <p className="note">Local test mode. These stand in for Google.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
