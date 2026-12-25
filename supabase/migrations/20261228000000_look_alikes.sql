@@ -112,14 +112,16 @@ end $$;
 create or replace function game.match(p_prompt text, p_norm text) returns setof bigint
 language plpgsql stable set search_path = ''
 as $$
+-- "Hotel" does not count as length: "Cebu Hotel" is not a typo of "Nobu Hotel".
+declare v_len int := char_length(regexp_replace(p_norm, 'hotels?$', '')) - char_length(p_norm);
 begin
   return query select s.answer_id from game.spellings s where s.prompt_id = p_prompt and s.norm = p_norm;
   if found then return; end if;
   return query
     with near as (
       select s.answer_id, s.norm,
-             case when least(char_length(s.norm), char_length(p_norm)) >= 9 then 2
-                  when least(char_length(s.norm), char_length(p_norm)) >= 6 then 1 else 0 end as allowed
+             case when least(char_length(s.norm), char_length(p_norm)) + v_len >= 9 then 2
+                  when least(char_length(s.norm), char_length(p_norm)) + v_len >= 6 then 1 else 0 end as allowed
       from game.spellings s join game.answers a on a.id = s.answer_id
       where s.prompt_id = p_prompt
         and char_length(s.norm) between char_length(p_norm) - 2 and char_length(p_norm) + 2
