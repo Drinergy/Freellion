@@ -44,6 +44,7 @@ test('a hostile Wikidata name stays plain text', async () => {
   await db.exec(await readFile(seed(), 'utf8'))
   assert.ok((await db.query("select to_regclass('game.rejected') t")).rows[0].t)
   assert.ok((await db.query('select 1 from game.answers where lower(label) = lower($1)', [evil])).rows.length > 0)
+  assert.equal((await db.query("select look_alike from game.prompts where id = 'mus-queen'")).rows[0].look_alike, 'song', 'the look-alike set reaches the seed')
   await db.close()
 })
 

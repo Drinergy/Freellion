@@ -16,6 +16,10 @@ _Avoid_: Unlimited, Endless
 A request to name one thing in a category, which has many accepted answers. Players see it as a "question".
 _Avoid_: Topic
 
+**Look-alike Prompts**:
+Prompts that ask the same thing about a different person, place or series, such as songs by two different artists. Two of them do not follow each other in a Dive while another Prompt can go between them.
+_Avoid_: Duplicate, similar question
+
 **Themed Pack**:
 A set of Prompts that share one subject. Every pack is free.
 _Avoid_: Category, premium pack
