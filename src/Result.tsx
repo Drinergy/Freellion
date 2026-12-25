@@ -9,7 +9,7 @@ import { zoneAt, ZONES } from './zones'
 
 const STATUS = { pending: 'Sent for review', approved: 'Approved', denied: 'Not accepted' }
 
-export function Result({ dive, guest, onAgain, onHome }: { dive: string; guest: boolean; onAgain: (pack: string | null) => void; onHome: () => void }) {
+export function Result({ dive, guest, onAgain, back, onBack }: { dive: string; guest: boolean; onAgain: (pack: string | null) => void; back: string; onBack: () => void }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [link, setLink] = useState('')
@@ -20,7 +20,7 @@ export function Result({ dive, guest, onAgain, onHome }: { dive: string; guest: 
   const send = async (id: number) => {
     try { await api.sendForReview(id); setData(await api.result(dive)) } catch (e) { setError((e as Error).message) }
   }
-  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onHome}>Go home</button></p> : <Loading />
+  if (!data) return error ? <p className="error" role="alert">{error} <button className="link" onClick={onBack}>{back}</button></p> : <Loading />
   const { score, rival, steps } = data
   return (
     <section>
@@ -34,10 +34,10 @@ export function Result({ dive, guest, onAgain, onHome }: { dive: string; guest: 
       <div className="row">
         <button className="big" autoFocus onClick={() => onAgain(data.pack)}>Dive again</button>
         {!guest && <button onClick={async () => setLink(await share(`I scored ${score} on Freellion. Same seven questions, your turn.`, `${location.origin}/?challenge=${dive}`))}>Challenge a friend</button>}
-        <button onClick={onHome}>Home</button>
+        <button onClick={onBack}>{back}</button>
       </div>
       <p className="note" role="status">{link}</p>
-      {guest && <LogIn why="Log in to put this score on the leaderboard and challenge a friend to beat it." />}
+      {guest && <LogIn why="You played this dive as a guest, so it won’t move to your account. Log in before your next one to keep it, join the leaderboard and challenge friends." />}
       <Met metres={score * 10} />
       <ol className="log">
         {steps.map(s => (

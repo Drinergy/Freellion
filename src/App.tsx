@@ -4,6 +4,7 @@ import { CharacterPicker } from './Character'
 import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
 import { Home } from './Home'
+import { Logbook } from './Logbook'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
@@ -19,7 +20,7 @@ if (challenged) {
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Screen = { at: 'home' } | { at: 'dive' | 'result'; dive: string }
+type Screen = { at: 'home' | 'logbook' } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
   const [user, setUser] = useState<string | null>(supabase ? null : '') // null until Supabase has checked for a session
@@ -88,8 +89,9 @@ export function App() {
         {screen.at === 'dive' ? <Dive key={screen.dive} dive={screen.dive} onDone={() => finish(screen.dive)} onLeave={home} />
           : !profile ? !error && <Loading />
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
-          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onHome={home} />
-          : <Home profile={profile} me={me} onStart={start} />}
+          : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} back="Home" onBack={home} />
+          : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={home} />
+          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { scene.sink(0); setScreen({ at: 'logbook' }) }} />}
       </main>
     </>
   )

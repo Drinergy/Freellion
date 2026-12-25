@@ -208,13 +208,25 @@ test('guests play, but need to log in for the leaderboard and challenges', async
   assert.equal((await guest('challenge_info', { p_dive: bens })).name, 'Ben')
   assert.equal((await play(guest, await guest('start_dive', { p_challenge: bens }), 'ramen')).rival.name, 'Ben')
 
-  // Logging in keeps the same player, so earlier dives count.
-  const eve = as(EVE)
-  assert.equal((await eve('my_profile')).guest, false)
-  await eve('set_name', { p_name: 'Eve' })
-  assert.equal((await eve('leaderboard')).find(r => r.me).dives, 2)
-  assert.equal((await ana('challenge_info', { p_dive: dive })).name, 'Eve')
   await db.query('delete from auth.users where id = $1', [EVE])
+})
+
+test('the Logbook lists only your own finished dives, newest first, 20 at a time', async () => {
+  const DAN = '00000000-0000-0000-0000-00000000000d', dan = as(DAN)
+  await assert.rejects(guest('my_dives'), /Log in/)
+  await assert.rejects(rpc(db, 'anon', null, 'my_dives'), /permission denied/)
+  await dan('set_name', { p_name: 'Dan' })
+  assert.deepEqual(await dan('my_dives'), { total: 0, best: 0, dives: [] })
+
+  await dan('start_dive') // never finished
+  await db.query(`insert into game.dives (user_id, pack, score, finished_at)
+    select $1, case when n = 1 then 'food' end, n, now() - n * interval '1 minute' from generate_series(1, 25) n`, [DAN])
+  const first = await dan('my_dives')
+  assert.deepEqual([first.total, first.best, first.dives.length], [25, 25, 20])
+  assert.deepEqual([first.dives[0].pack, first.dives[1].pack], ['Food', null])
+  const next = await dan('my_dives', { p_before: first.dives.at(-1).finished_at })
+  assert.deepEqual([...first.dives, ...next.dives].map(d => d.score), Array.from({ length: 25 }, (_, i) => i + 1))
+  await db.query('delete from auth.users where id = $1', [DAN])
 })
 
 test('names are unique, and nobody can start endless dives', async () => {
