@@ -12,8 +12,15 @@ import { zoneAt, ZONES } from './zones'
 export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onVisit: (page: Page) => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
+  const [problem, setProblem] = useState('')
   const [invite, setInvite] = useState('')
-  useEffect(() => { if (id) api.challenge(id).then(setChallenge, () => {}) }, [id])
+  useEffect(() => {
+    if (id) api.challenge(id).then(c => {
+      if (c) return setChallenge(c)
+      setProblem('This challenge is no longer available. Ask your friend to send a new one.')
+      sessionStorage.removeItem('challenge')
+    }, () => setProblem('Could not open this challenge. Refresh the page, or ask your friend for the link again.'))
+  }, [id])
   // Scrolling down Home is a dive too: its last line is always 650 m down, among the whales.
   useEffect(() => followScroll(650), [])
   return (
@@ -23,6 +30,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
           {[...'Freellion'].map((c, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as React.CSSProperties}>{c}</span>)}
         </h1>
         <p className="lead">It’s like Family Feud. You dive deeper the rarer your answer.</p>
+        {problem && <p className="challenge" role="alert">{problem}</p>}
         {challenge && !challenge.mine && (
           <div className="challenge">
             <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already took this challenge.' : 'You get the same seven questions.'}</p>
