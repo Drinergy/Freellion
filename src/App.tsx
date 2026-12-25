@@ -5,6 +5,7 @@ import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
 import { Home } from './Home'
 import { Logbook } from './Logbook'
+import { ProfilePage } from './ProfilePage'
 import { Result } from './Result'
 import { scene } from './scene'
 import { isMuted, setMuted, sound } from './sound'
@@ -20,7 +21,8 @@ if (challenged) {
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Screen = { at: 'home' | 'logbook' } | { at: 'dive' | 'result'; dive: string }
+type Page = 'logbook' | 'profile'
+type Screen = { at: 'home' | Page } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
   const [user, setUser] = useState<string | null>(supabase ? null : '') // null until Supabase has checked for a session
@@ -30,7 +32,7 @@ export function App() {
   const [quiet, setQuiet] = useState(isMuted())
   const [screen, setScreen] = useState<Screen>(() => {
     const dive = sessionStorage.getItem('dive'), result = sessionStorage.getItem('result')
-    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state ? 'logbook' : 'home' }
+    return dive ? { at: 'dive', dive } : result ? { at: 'result', dive: result } : { at: history.state?.at ?? 'home' }
   })
 
   const refresh = useCallback(() => { setError(''); return api.profile().then(setProfile, e => setError(e.message)) }, [])
@@ -46,24 +48,34 @@ export function App() {
     addEventListener('click', tap)
     return () => removeEventListener('click', tap)
   }, [])
-  useEffect(() => { scrollTo(0, 0) }, [screen]) // Home can be left while scrolled down. Braces matter: scrollTo returns a promise in new browsers
+  useEffect(() => {
+    scrollTo(0, 0) // Home can be left while scrolled down
+    if (profile) setError('') // without a profile, the error holds the only Try again button
+  }, [screen])
   useEffect(() => { if (user !== null) refresh() }, [user, refresh])
 
   const play = (c: Creature) => { scene.setCharacter(c); setMe(c) }
   // Only the first profile sets the character. A later, slower reply could be older than the player's last pick.
   const loaded = !!profile
-  useEffect(() => { if (profile) play(characterOf(profile.character)) }, [loaded])
+  const saved = useRef(me), saving = useRef(Promise.resolve())
+  useEffect(() => { if (profile) play(saved.current = characterOf(profile.character)) }, [loaded])
   const pick = (c: Creature) => {
+    if (c === me) return
     play(c)
     setError('')
-    api.setCharacter(c.name).then(refresh, e => { play(me); setError(e.message) })
+    // One save at a time, so the last pick is the one that stays. After the last one, show what was really saved.
+    const save = saving.current.then(() => api.setCharacter(c.name))
+      .then(() => { saved.current = c; refresh() }, e => setError(e.message))
+      .then(() => { if (saving.current === save) play(saved.current) })
+    saving.current = save
   }
 
   const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
-  // Your dives and the dive opened from it are steps in the browser's history, so a phone's Back button works there.
-  const logbook = () => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === 'logbook' ? s : { at: 'logbook' }) }
+  // Your dives, a dive opened from it and the profile are steps in the browser's history, so a phone's Back button works there.
+  const show = (at: Page) => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === at ? s : { at }) }
+  const visit = (at: Page) => { history.pushState({ at }, ''); show(at) }
   useEffect(() => {
-    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? logbook() : home() } // never out of a running dive
+    const move = () => { if (!sessionStorage.getItem('dive')) history.state ? show(history.state.at) : home() } // never out of a running dive
     addEventListener('popstate', move)
     return () => removeEventListener('popstate', move)
   }, [])
@@ -98,7 +110,8 @@ export function App() {
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
-          : <Home profile={profile} me={me} onStart={start} onLogbook={() => { history.pushState({ dive: '' }, ''); logbook() }} />}
+          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onHome={() => history.back()} />
+          : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>
     </>
   )
@@ -132,7 +145,9 @@ const GoogleLogo = () => (
   </svg>
 )
 
-function Name({ onDone }: { onDone: () => void }) {
+const Name = ({ onDone }: { onDone: () => void }) => <section><h1>What’s your name?</h1><NameForm onDone={onDone} /></section>
+
+export function NameForm({ name, onDone, children }: { name?: string; onDone: () => void; children?: React.ReactNode }) {
   const [error, setError] = useState('')
   // onSubmit, not a form action: React clears the fields after an action, even a failed one.
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -140,13 +155,10 @@ function Name({ onDone }: { onDone: () => void }) {
     try { await api.setName(String(new FormData(e.currentTarget).get('name'))); onDone() } catch (e) { setError((e as Error).message) }
   }
   return (
-    <section>
-      <h1>What’s your name?</h1>
-      <form onSubmit={submit} className="stack">
-        <label>Shown on the leaderboard<input name="name" required maxLength={24} autoComplete="nickname" autoFocus /></label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="big">Save name</button>
-      </form>
-    </section>
+    <form onSubmit={submit} className="stack">
+      <label>Shown on the leaderboard<input name="name" required maxLength={24} autoComplete="nickname" autoFocus defaultValue={name} /></label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="row"><button className="big">Save name</button>{children}</div>
+    </form>
   )
 }

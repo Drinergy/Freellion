@@ -6,10 +6,10 @@ Spec: `../spec.md`
 
 **Blocked by:** 07 (Prepare the live SQL and the public pages)
 
-**Status:** ready-for-human
+**Status:** resolved
 
-- [ ] The owner has played new Prompts on the local game and any problems are fixed.
-- [ ] The feature branch is merged into `development`, then into `main`, each when the owner says so.
-- [ ] The owner has run every SQL part on Supabase and the check query gives the expected result.
-- [ ] A Dive on the live site shows new Prompts, and old scores and Characters are still there.
-- [ ] The release is tagged v1.2.0.
+- [x] The owner has played new Prompts on the local game and any problems are fixed.
+- [x] The feature branch is merged into `development`, then into `main`, each when the owner says so.
+- [x] The owner has run every SQL part on Supabase and the check query gives the expected result.
+- [x] A Dive on the live site shows new Prompts, and old scores and Characters are still there.
+- [x] The release is tagged v1.2.0.
