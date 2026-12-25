@@ -126,7 +126,7 @@ begin
     left join game.characters c on c.user_id = m.user_id
     left join game.packs k on k.slug = took.pack
     where took.finished_at is not null and ((p_sent and sent.user_id = me) or (not p_sent and took.user_id = me)))
-  select jsonb_build_object('total', count(*), 'won', count(*) filter (where mine > theirs), 'dives',
+  select jsonb_build_object('total', count(*), 'won', count(*) filter (where mine > theirs), 'lost', count(*) filter (where mine < theirs), 'dives',
       (select coalesce(jsonb_agg(to_jsonb(page) order by page.finished_at desc), '[]') from (
         select * from duels where p_before is null or finished_at < p_before order by finished_at desc limit 6) page))
     into list from duels;

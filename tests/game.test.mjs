@@ -247,13 +247,13 @@ test('Your challenges keeps the two lists apart and counts new ones until you lo
   assert.equal((await fay('my_profile')).new_challenges, 1)
   assert.equal((await gus('my_profile')).new_challenges, 0)
 
-  const pick = ({ total, won, dives }) => [total, won, dives.map(c => [c.name, c.mine, c.theirs, c.pack])]
-  assert.deepEqual(pick(await fay('my_challenges', { p_sent: false })), [0, 0, []])
+  const pick = ({ total, won, lost, dives }) => [total, won, lost, dives.map(c => [c.name, c.mine, c.theirs, c.pack])]
+  assert.deepEqual(pick(await fay('my_challenges', { p_sent: false })), [0, 0, 0, []])
   assert.equal((await fay('my_profile')).new_challenges, 1, 'the other list does not clear it')
-  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, [['Gus', mine, theirs, 'Food']]])
+  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, 0, [['Gus', mine, theirs, 'Food']]])
   assert.equal((await fay('my_profile')).new_challenges, 0)
   assert.ok(!JSON.stringify(await fay('my_challenges', { p_sent: true })).includes(taken), "a friend's dive ID would open their questions")
-  assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, [['Fay', theirs, mine, 'Food']]])
+  assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, 1, [['Fay', theirs, mine, 'Food']]])
 
   // A guest who took one before a login was needed stays out of the list and the count.
   await db.query('insert into auth.users values ($1, true) on conflict do nothing', [EVE])

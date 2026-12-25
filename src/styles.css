@@ -200,6 +200,16 @@ main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
 
 /* A challenge is two ropes side by side */
+.tally { background: var(--panel); clip-path: var(--notch); padding: 1rem; width: min(100%, 26rem); display: grid; gap: .75rem; }
+.tally dl { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.tally dl > div { display: flex; flex-direction: column-reverse; }
+.tally dt { text-transform: capitalize; }
+.tally dd { margin: 0; font-size: 2.25rem; font-weight: 700; line-height: 1.1; color: var(--part); }
+.tally .won { --part: var(--lamp); }
+.tally .lost { --part: var(--accent); }
+.tally .tied { --part: var(--soft); }
+.split { display: flex; gap: 3px; height: .75rem; }
+.split i { background: var(--part); min-width: 6px; }
 .duels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .75rem; width: 100%; }
 .duels > li { background: var(--panel); clip-path: var(--notch); padding: 1rem; display: grid; align-content: space-between; gap: .75rem; }
 .duels h2 { font-size: 1.25rem; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; }

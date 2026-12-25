@@ -8,7 +8,7 @@ import { zoneAt, ZONES } from './zones'
 
 const SIZE = 6 // like my_challenges in the database
 
-// Two lists that never mix: the challenges friends took from you, and the ones you took. `fresh` is how many of the first list are new.
+// Two lists that never mix: the challenges you sent, and the ones friends sent you. `fresh` is how many of the first list are new.
 export function Challenges({ me, fresh, onBack }: { me: Creature; fresh: number; onBack: () => void }) {
   const [sent, setSent] = useState(true)
   const [news] = useState(fresh) // opening the list sets the count back to 0, but the labels stay
@@ -17,8 +17,8 @@ export function Challenges({ me, fresh, onBack }: { me: Creature; fresh: number;
       <h1>Your challenges</h1>
       <Back to="Your profile" onClick={onBack} />
       <div className="row" role="group" aria-label="Which challenges">
-        <button className="link" aria-pressed={sent} onClick={() => setSent(true)}>Friends took yours</button>
-        <button className="link" aria-pressed={!sent} onClick={() => setSent(false)}>You took theirs</button>
+        <button className="link" aria-pressed={sent} onClick={() => setSent(true)}>Sent by you</button>
+        <button className="link" aria-pressed={!sent} onClick={() => setSent(false)}>Sent to you</button>
       </div>
       <Duels key={String(sent)} sent={sent} me={me} news={sent ? news : 0} />
     </section>
@@ -30,8 +30,8 @@ function Duels({ sent, me, news }: { sent: boolean; me: Creature; news: number }
   if (!data && !error) return <Loading />
   return (
     <>
-      {data && <p className="lead">{data.total ? `You won ${data.won.toLocaleString('en')} of ${data.total.toLocaleString('en')}.`
-        : sent ? 'Nobody has finished one yet. After your next dive, press “Challenge a friend” and send the link.'
+      {data && data.total > 0 && <Tally won={data.won} lost={data.lost} tied={data.total - data.won - data.lost} />}
+      {data?.total === 0 && <p className="lead">{sent ? 'Nobody has finished one yet. After your next dive, press “Challenge a friend” and send the link.'
         : 'None yet. Open a challenge link from a friend to take one.'}</p>}
       {data && data.total > 0 && <ol className="duels">{data.dives.map((d, i) => {
         const gap = Math.abs(d.mine - d.theirs) * 10
@@ -54,5 +54,15 @@ function Duels({ sent, me, news }: { sent: boolean; me: Creature; news: number }
       <Pager {...turn} />
       {error && <p className="error" role="alert">{error} {!data && <button className="link" onClick={retry}>Try again</button>}</p>}
     </>
+  )
+}
+
+function Tally(counts: { won: number; lost: number; tied: number }) {
+  const parts = Object.entries(counts)
+  return (
+    <div className="tally">
+      <dl>{parts.map(([name, n]) => <div key={name} className={name}><dt>{name}</dt><dd>{n.toLocaleString('en')}</dd></div>)}</dl>
+      <div className="split" aria-hidden="true">{parts.map(([name, n]) => n > 0 && <i key={name} className={name} style={{ flexGrow: n }} />)}</div>
+    </div>
   )
 }
