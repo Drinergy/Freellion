@@ -1,7 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Read before Supabase starts, because it cleans the address bar.
-const known = /error_code=identity_already_exists/.test(location.search + location.hash)
 const url = import.meta.env.VITE_SUPABASE_URL
 export const supabase = url ? createClient(url, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) : null
 
@@ -16,6 +14,7 @@ export type Step = { pos: number; text: string; label: string | null; tier: numb
 export type Result = { score: number; pack: string | null; rival: { name: string; score: number } | null; steps: Step[] }
 export type Challenge = { name: string; score: number; mine: boolean; pack: string | null; taken: boolean }
 export type Row = { name: string; me: boolean; character: string; week: number | null; all: number | null; dives: number }
+export type Logbook = { total: number; best: number; dives: { id: string; pack: string | null; score: number; finished_at: string }[] }
 
 export const TIERS = ['Surface', 'Shoal', 'Twilight', 'Abyss', 'Freellion']
 
@@ -48,26 +47,18 @@ async function playAsGuest() {
   }
 }
 
-const google = () => ({ provider: 'google' as const, options: { redirectTo: location.origin } })
-
-// Adds Google to the guest player, so the dives they already made stay theirs.
+// Always a player of its own: a guest's dives stay behind, because nobody can tell who played them.
 export async function logIn() {
-  const guest = (await supabase!.auth.getSession()).data.session
-  const { error } = guest ? await supabase!.auth.linkIdentity(google()) : await supabase!.auth.signInWithOAuth(google())
+  sessionStorage.removeItem('result') // a guest's dive, which the account could not open
+  const { error } = await supabase!.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin } })
   if (error) throw new Error(error.message)
-}
-
-// That Google account already plays here: switch to it. The guest's dives stay behind.
-if (supabase && known) {
-  sessionStorage.removeItem('result')
-  supabase.auth.signInWithOAuth(google())
 }
 
 // Local test mode only: stands in for Google.
 export function logInLocally(existing: boolean) {
-  if (existing) { sessionStorage.setItem('player', '00000000-0000-0000-0000-000000000001'); sessionStorage.removeItem('result') }
-  else if (!sessionStorage.getItem('player')) sessionStorage.setItem('player', crypto.randomUUID())
+  sessionStorage.setItem('player', existing ? '00000000-0000-0000-0000-000000000001' : crypto.randomUUID())
   sessionStorage.removeItem('guest')
+  sessionStorage.removeItem('result')
   location.reload()
 }
 
@@ -92,6 +83,7 @@ export const api = {
   result: (p_dive: string) => call<Result>('dive_result', { p_dive }),
   sendForReview: (p_rejected: number) => call<void>('send_for_review', { p_rejected }),
   challenge: (p_dive: string) => call<Challenge | null>('challenge_info', { p_dive }),
+  dives: (p_before?: string) => call<Logbook>('my_dives', p_before ? { p_before } : {}),
   leaderboard: () => call<Row[]>('leaderboard'),
   deleteAccount: () => call<void>('delete_account'),
 }

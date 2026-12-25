@@ -5,7 +5,7 @@
 - A dive has 7 questions with 25 seconds each. An answer is worth between 10 and 100 points.
 - There are 270 questions in 9 packs.
 - It is free and has no ads. Players can start up to 60 dives an hour.
-- Guests can play without an account. The leaderboard and friend challenges need a Google login.
+- Guests can play without an account. A list of past dives, the leaderboard and friend challenges need a Google login.
 
 ## Pages
 
