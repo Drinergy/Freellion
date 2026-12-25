@@ -113,9 +113,10 @@ $$;
 create or replace function public.my_challenges(p_sent boolean, p_before timestamptz default null) returns jsonb
 language plpgsql security definer set search_path = ''
 as $$
-declare me uuid := game.me(); list jsonb;
+declare me uuid := game.me(); seen timestamptz; list jsonb;
 begin
-  if not exists (select 1 from game.members where user_id = me) then raise exception 'Log in to see your challenges.' using errcode = '42501'; end if;
+  select challenges_seen_at into seen from game.members where user_id = me;
+  if not found then raise exception 'Log in to see your challenges.' using errcode = '42501'; end if;
   with duels as (
     select took.finished_at, k.name as pack, m.name, coalesce(c.name, 'the squid') as character,
            case when p_sent then sent.score else took.score end as mine,
@@ -126,7 +127,7 @@ begin
     left join game.characters c on c.user_id = m.user_id
     left join game.packs k on k.slug = took.pack
     where took.finished_at is not null and ((p_sent and sent.user_id = me) or (not p_sent and took.user_id = me)))
-  select jsonb_build_object('total', count(*), 'won', count(*) filter (where mine > theirs), 'lost', count(*) filter (where mine < theirs), 'dives',
+  select jsonb_build_object('seen', seen, 'total', count(*), 'won', count(*) filter (where mine > theirs), 'lost', count(*) filter (where mine < theirs), 'dives',
       (select coalesce(jsonb_agg(to_jsonb(page) order by page.finished_at desc), '[]') from (
         select * from duels where p_before is null or finished_at < p_before order by finished_at desc limit 6) page))
     into list from duels;

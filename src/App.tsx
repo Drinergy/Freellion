@@ -111,7 +111,7 @@ export function App() {
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
           : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onVisit={visit} onHome={() => history.back()} />
-          : screen.at === 'challenges' && !profile.guest ? <Challenges me={me} fresh={profile.new_challenges} onBack={() => history.back()} />
+          : screen.at === 'challenges' && !profile.guest ? <Challenges me={me} onBack={() => history.back()} />
           : screen.at === 'freellions' && !profile.guest ? <Freellions packs={profile.packs} onBack={() => history.back()} />
           : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>

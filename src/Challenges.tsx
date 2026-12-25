@@ -8,10 +8,10 @@ import { zoneAt, ZONES } from './zones'
 
 const SIZE = 6 // like my_challenges in the database
 
-// Two lists that never mix: the challenges you sent, and the ones friends sent you. `fresh` is how many of the first list are new.
-export function Challenges({ me, fresh, onBack }: { me: Creature; fresh: number; onBack: () => void }) {
+// Two lists that never mix: the challenges you sent, and the ones friends sent you.
+export function Challenges({ me, onBack }: { me: Creature; onBack: () => void }) {
   const [sent, setSent] = useState(true)
-  const [news] = useState(fresh) // opening the list sets the count back to 0, but the labels stay
+  const [seen, setSeen] = useState('') // when you last looked. Only the first reply counts: loading the list sets it to now.
   return (
     <section>
       <h1>Your challenges</h1>
@@ -20,24 +20,28 @@ export function Challenges({ me, fresh, onBack }: { me: Creature; fresh: number;
         <button className="link" aria-pressed={sent} onClick={() => setSent(true)}>Sent by you</button>
         <button className="link" aria-pressed={!sent} onClick={() => setSent(false)}>Sent to you</button>
       </div>
-      <Duels key={String(sent)} sent={sent} me={me} news={sent ? news : 0} />
+      <Duels key={String(sent)} sent={sent} me={me} seen={seen} onSeen={at => setSeen(old => old || at)} />
     </section>
   )
 }
 
-function Duels({ sent, me, news }: { sent: boolean; me: Creature; news: number }) {
-  const { data, error, retry, ...turn } = usePages(SIZE, before => api.challenges(sent, before))
+function Duels({ sent, me, seen, onSeen }: { sent: boolean; me: Creature; seen: string; onSeen: (at: string) => void }) {
+  const { data, error, retry, ...turn } = usePages(SIZE, async before => {
+    const page = await api.challenges(sent, before)
+    onSeen(page.seen)
+    return page
+  })
   if (!data && !error) return <Loading />
   return (
     <>
       {data && data.total > 0 && <Tally won={data.won} lost={data.lost} tied={data.total - data.won - data.lost} />}
       {data?.total === 0 && <p className="lead">{sent ? 'Nobody has finished one yet. After your next dive, press “Challenge a friend” and send the link.'
         : 'None yet. Open a challenge link from a friend to take one.'}</p>}
-      {data && data.total > 0 && <ol className="duels">{data.dives.map((d, i) => {
+      {data && data.total > 0 && <ol className="duels">{data.dives.map(d => {
         const gap = Math.abs(d.mine - d.theirs) * 10
         return (
           <li key={d.name + d.finished_at} data-zone={zoneAt(Math.max(d.mine, d.theirs) * 10)}>
-            <h2>{d.mine === d.theirs ? 'A tie' : <>{d.mine > d.theirs ? 'You' : d.name} won by <span className="num">{gap.toLocaleString('en')} m</span></>}{(turn.page - 1) * SIZE + i < news && <em>New</em>}</h2>
+            <h2>{d.mine === d.theirs ? 'A tie' : <>{d.mine > d.theirs ? 'You' : d.name} won by <span className="num">{gap.toLocaleString('en')} m</span></>}{sent && new Date(d.finished_at) > new Date(seen) && <em>New</em>}</h2>
             <ul className="ropes">{[{ who: 'You', art: me.art, score: d.mine, won: d.mine > d.theirs }, { who: d.name, art: characterOf(d.character).art, score: d.theirs, won: d.theirs > d.mine }].map((p, i) => (
               <li key={i} data-zone={zoneAt(p.score * 10)} style={{ '--depth': p.score / 700 } as React.CSSProperties}>
                 {p.won && <Sprite art={CROWN} size={3} />}

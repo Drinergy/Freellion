@@ -250,7 +250,10 @@ test('Your challenges keeps the two lists apart and counts new ones until you lo
   const pick = ({ total, won, lost, dives }) => [total, won, lost, dives.map(c => [c.name, c.mine, c.theirs, c.pack])]
   assert.deepEqual(pick(await fay('my_challenges', { p_sent: false })), [0, 0, 0, []])
   assert.equal((await fay('my_profile')).new_challenges, 1, 'the other list does not clear it')
-  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, 0, [['Gus', mine, theirs, 'Food']]])
+  const isNew = ({ seen, dives: [d] }) => new Date(d.finished_at) > new Date(seen)
+  const look = await fay('my_challenges', { p_sent: true })
+  assert.deepEqual(pick(look), [1, 1, 0, [['Gus', mine, theirs, 'Food']]])
+  assert.deepEqual([isNew(look), isNew(await fay('my_challenges', { p_sent: true }))], [true, false], 'new on the first look only')
   assert.equal((await fay('my_profile')).new_challenges, 0)
   assert.ok(!JSON.stringify(await fay('my_challenges', { p_sent: true })).includes(taken), "a friend's dive ID would open their questions")
   assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, 1, [['Fay', theirs, mine, 'Food']]])
