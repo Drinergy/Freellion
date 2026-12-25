@@ -6,7 +6,7 @@ Freellion is a free trivia game you play in the browser. It’s like Family Feud
 
 **Play it at [best-freellion.vercel.app](https://best-freellion.vercel.app).**
 
-There are 270 questions in 9 packs, and you can play without an account. Log in with Google to keep your dives, join the leaderboard and challenge friends. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
+There are 270 questions in 9 packs, and you can play without an account. Log in with Google to keep your dives, join the leaderboard, and send or take challenges. The rules are on the [How to play](https://best-freellion.vercel.app/how-to-play/) page.
 
 Freellion was inspired by [krillion.io](https://krillion.io) and is not connected to it. The code, art and questions are our own.
 

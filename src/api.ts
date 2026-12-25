@@ -4,7 +4,7 @@ const url = import.meta.env.VITE_SUPABASE_URL
 export const supabase = url ? createClient(url, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) : null
 
 export type Pack = { slug: string; name: string }
-export type Profile = { guest: boolean; name: string | null; deepest: number; character: string; packs: Pack[] }
+export type Profile = { guest: boolean; name: string | null; deepest: number; character: string; new_challenges: number; packs: Pack[] }
 export type Prompt = { pos: number; seconds: number; text: string; pack: string; score: number }
 export type Verdict =
   | { status: 'accepted'; label: string; tier: number; points: number; score: number }
@@ -15,6 +15,10 @@ export type Result = { score: number; pack: string | null; rival: { name: string
 export type Challenge = { name: string; score: number; mine: boolean; pack: string | null; taken: boolean }
 export type Row = { name: string; me: boolean; character: string; week: number | null; all: number | null; dives: number }
 export type Logbook = { total: number; best: number; dives: { id: string; pack: string | null; score: number; finished_at: string }[] }
+
+export type Duel = { id: string; name: string; character: string; mine: number; theirs: number; pack: string | null; finished_at: string; new: boolean }
+export type Challenges = { total: number; won: number; challenges: Duel[] }
+export type Found = { pack: string; text: string; label: string }
 
 export const TIERS = ['Surface', 'Shoal', 'Twilight', 'Abyss', 'Freellion']
 
@@ -85,6 +89,8 @@ export const api = {
   sendForReview: (p_rejected: number) => call<void>('send_for_review', { p_rejected }),
   challenge: (p_dive: string) => call<Challenge | null>('challenge_info', { p_dive }),
   dives: (p_before?: string) => call<Logbook>('my_dives', p_before ? { p_before } : {}),
+  challenges: (p_sent: boolean, p_before?: string) => call<Challenges>('my_challenges', { p_sent, ...(p_before && { p_before }) }),
+  freellions: () => call<Found[]>('my_freellions'),
   leaderboard: () => call<Row[]>('leaderboard'),
   deleteAccount: () => call<void>('delete_account'),
 }

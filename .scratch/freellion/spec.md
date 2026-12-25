@@ -2,7 +2,7 @@
 
 Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md`.
 
-- **Players**: anyone can play as a Guest. The leaderboard and sending Challenges need a Google login and a name. Logging in is open to anyone and starts a new player: a Guest's Dives do not move to the account, because nobody can tell who played them.
+- **Players**: anyone can play as a Guest. The leaderboard and sending or taking Challenges need a Google login and a name. Logging in is open to anyone and starts a new player: a Guest's Dives do not move to the account, because nobody can tell who played them.
 - **Dive**: 7 Prompts, 25 seconds each. Keep trying until time runs out; a timeout scores 0.
 - **Modes**: Infinite (all packs mixed) or one Themed Pack. Least-seen Prompts come first, so none repeats until all are seen.
 - **Tiers**: Surface 10, Shoal 25, Twilight 50, Abyss 80, Freellion 100. Each point sinks 10 m. The drop gets wilder with the Tier: bubbles for Shoal, ribbons of light for Twilight, rays and shock waves for Abyss. A Freellion hits the jackpot: the light shrinks, then the diver lands spinning in gold rays and coins, with its own tune. With reduced motion only the tune plays.
@@ -11,6 +11,8 @@ Confirmed in the design interview, 2026-12-24. Terms are defined in `GLOSSARY.md
 - **Typos**: 1 edit from 5 letters, 2 from 9. The matched answer is shown. A tie asks for a retype.
 - **Pending Answers**: sent from the end screen, settled in a Review run through Claude Code (`npm run review`). Approval adds points to the original Dive.
 - **Together**: leaderboard (this week, all time) and Challenge links, one attempt per friend.
+- **Your challenges**: opened from the profile. Two lists that never mix: the Challenges friends took from you, and the ones you took. Each shows both scores and who won, newest first, 20 at a time, finished Dives only. Home and the profile show how many are new until the first list is opened. A friend is told before starting that the sender will see their name and score.
+- **Freellions found**: opened from the profile. How many different ones, and the answers by pack. It never says how many are left, because that would be a clue.
 - **Logbook**: a player who logged in can open their finished Dives from Home, newest first, 20 at a time. Each opens its result, with only a way back: no new Dive or Challenge from there. Only they can see it, and a single Dive cannot be deleted.
 - **Accounts**: a player who logged in has a profile page, opened from Home, with their name (which they can change), Character, number of Dives, Log out and Delete my account. It shows every zone from the surface down with its creatures, met or still a shadow, and a lantern at their deepest point. Picking a met creature there works like the picker. Deleting the account also deletes their Dives and Challenges.
 - **Home**: logo, one-line description, start button, packs in a 3 by 3 grid, leaderboard. No mini-game. Scrolling to the end sinks the squid to 650 m on every screen size.

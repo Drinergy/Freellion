@@ -6,7 +6,7 @@ import { Back, Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
 const THIS_YEAR = new Date().getFullYear()
-const when = (iso: string) => {
+export const when = (iso: string) => {
   const d = new Date(iso)
   return d.toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', year: d.getFullYear() === THIS_YEAR ? undefined : 'numeric' })
 }

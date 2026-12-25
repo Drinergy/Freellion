@@ -206,7 +206,7 @@ test('guests play, but need to log in for the leaderboard and challenges', async
   const bens = await ben('start_dive')
   await play(ben, bens, 'ramen')
   assert.equal((await guest('challenge_info', { p_dive: bens })).name, 'Ben')
-  assert.equal((await play(guest, await guest('start_dive', { p_challenge: bens }), 'ramen')).rival.name, 'Ben')
+  await assert.rejects(guest('start_dive', { p_challenge: bens }), /Log in to take/)
 
   await db.query('delete from auth.users where id = $1', [EVE])
 })
@@ -227,6 +227,61 @@ test('the Logbook lists only your own finished dives, newest first, 20 at a time
   const next = await dan('my_dives', { p_before: first.dives.at(-1).finished_at })
   assert.deepEqual([...first.dives, ...next.dives].map(d => d.score), Array.from({ length: 25 }, (_, i) => i + 1))
   await db.query('delete from auth.users where id = $1', [DAN])
+})
+
+test('Your challenges keeps the two lists apart and counts new ones until you look', async () => {
+  const [FAY, GUS] = ['1', '2'].map(n => '00000000-0000-0000-0000-0000000000f' + n), fay = as(FAY), gus = as(GUS)
+  await assert.rejects(guest('my_challenges', { p_sent: true }), /Log in/)
+  await assert.rejects(rpc(db, 'anon', null, 'my_challenges', { p_sent: true }), /permission denied/)
+  await fay('set_name', { p_name: 'Fay' })
+  await gus('set_name', { p_name: 'Gus' })
+  const fays = await fay('start_dive', { p_pack: 'food' })
+  const mine = (await play(fay, fays, 'laksa')).score
+  const taken = await gus('start_dive', { p_challenge: fays })
+  assert.equal((await fay('my_challenges', { p_sent: true })).total, 0, 'not before Gus finishes')
+  const theirs = (await play(gus, taken, 'ramen')).score
+  assert.equal((await fay('my_profile')).new_challenges, 1)
+  assert.equal((await gus('my_profile')).new_challenges, 0)
+
+  const pick = ({ total, won, challenges }) => [total, won, challenges.map(c => [c.name, c.mine, c.theirs, c.pack, c.new])]
+  assert.deepEqual(pick(await fay('my_challenges', { p_sent: false })), [0, 0, []])
+  assert.equal((await fay('my_profile')).new_challenges, 1, 'the other list does not clear it')
+  assert.deepEqual(pick(await fay('my_challenges', { p_sent: true })), [1, 1, [['Gus', mine, theirs, 'Food', true]]])
+  assert.equal((await fay('my_profile')).new_challenges, 0)
+  assert.equal((await fay('my_challenges', { p_sent: true })).challenges[0].new, false)
+  assert.deepEqual(pick(await gus('my_challenges', { p_sent: false })), [1, 0, [['Fay', theirs, mine, 'Food', false]]])
+
+  // A guest who took one before a login was needed stays out of the list and the count.
+  await db.query('insert into auth.users values ($1, true) on conflict do nothing', [EVE])
+  await db.query("insert into game.dives (user_id, challenge_of, score, finished_at) values ($1, $2, 5, now() + interval '1 minute')", [EVE, fays])
+  assert.deepEqual([(await fay('my_profile')).new_challenges, (await fay('my_challenges', { p_sent: true })).total], [0, 1])
+
+  // 20 at a time. Fay sent 24 more and Gus took them all.
+  await db.query(`with sent as (insert into game.dives (user_id, score, finished_at) select $1, 1, now() from generate_series(1, 24) returning id)
+    insert into game.dives (user_id, challenge_of, score, finished_at) select $2, id, 2, now() - row_number() over () * interval '1 hour' from sent`, [FAY, GUS])
+  const first = await fay('my_challenges', { p_sent: true }), next = await fay('my_challenges', { p_sent: true, p_before: first.challenges.at(-1).finished_at })
+  assert.deepEqual([first.total, first.won, first.challenges.length, next.challenges.length], [25, 1, 20, 5])
+  assert.equal(new Set([...first.challenges, ...next.challenges].map(c => c.id)).size, 25)
+  await db.query('delete from auth.users where id = any($1)', [[FAY, GUS, EVE]])
+})
+
+test('Freellions found counts an answer once per prompt, from finished dives only', async () => {
+  const HAL = '00000000-0000-0000-0000-0000000000f3', hal = as(HAL)
+  await assert.rejects(guest('my_freellions'), /Log in/)
+  await assert.rejects(rpc(db, 'anon', null, 'my_freellions'), /permission denied/)
+  await hal('set_name', { p_name: 'Hal' })
+  const dive = async (rows, finished) => {
+    const { rows: [{ id }] } = await db.query('insert into game.dives (user_id, finished_at) values ($1, $2) returning id', [HAL, finished])
+    for (const [i, [prompt, label, tier]] of rows.entries())
+      await db.query('insert into game.steps (dive_id, pos, prompt_id, answer_label, tier) values ($1, $2, $3, $4, $5)', [id, i + 1, prompt, label, tier])
+  }
+  await dive([['f0', 'Laksa', 4], ['f1', 'Laksa', 4], ['g0', 'Ramen', 0]], '2026-01-01')
+  await dive([['f0', 'Laksa', 4], ['g1', 'Dark Souls II', 4], ['g2', null, null]], '2026-01-02')
+  await dive([['g3', 'Laksa', 4]], null) // left early
+  assert.deepEqual(await hal('my_freellions'), [
+    { pack: 'geography', text: 'Prompt g1', label: 'Dark Souls II' },
+    { pack: 'food', text: 'Prompt f0', label: 'Laksa' }, { pack: 'food', text: 'Prompt f1', label: 'Laksa' }])
+  await db.query('delete from auth.users where id = $1', [HAL])
 })
 
 test('names are unique, and nobody can start endless dives', async () => {

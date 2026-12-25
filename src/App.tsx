@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, logIn, logInLocally, supabase, type Profile } from './api'
+import { Challenges } from './Challenges'
 import { CharacterPicker } from './Character'
 import { characterOf, type Creature } from './creatures'
 import { Dive } from './Dive'
+import { Freellions } from './Freellions'
 import { Home } from './Home'
 import { Logbook } from './Logbook'
 import { ProfilePage } from './ProfilePage'
@@ -21,7 +23,7 @@ if (challenged) {
 const SOUND_ON = ['....w......', '...ww....y.', '..www.y...y', 'wwwww..y..y', 'wwwww..y..y', 'wwwww..y..y', '..www.y...y', '...ww....y.', '....w......']
 const SOUND_OFF = ['....w......', '...ww......', '..www.e...e', 'wwwww..e.e.', 'wwwww...e..', 'wwwww..e.e.', '..www.e...e', '...ww......', '....w......']
 
-type Page = 'logbook' | 'profile'
+export type Page = 'logbook' | 'profile' | 'challenges' | 'freellions'
 type Screen = { at: 'home' | Page } | { at: 'dive' | 'result'; dive: string }
 
 export function App() {
@@ -71,7 +73,7 @@ export function App() {
   }
 
   const home = () => { history.replaceState(null, ''); sessionStorage.removeItem('dive'); sessionStorage.removeItem('result'); scene.sink(0); scene.light(1); setScreen({ at: 'home' }) }
-  // Your dives, a dive opened from it and the profile are steps in the browser's history, so a phone's Back button works there.
+  // Every Page, and a dive opened from Your dives, are steps in the browser's history, so a phone's Back button works there.
   const show = (at: Page) => { sessionStorage.removeItem('result'); scene.sink(0); setScreen(s => s.at === at ? s : { at }) }
   const visit = (at: Page) => { history.pushState({ at }, ''); show(at) }
   useEffect(() => {
@@ -110,7 +112,9 @@ export function App() {
           : !profile.guest && !profile.name ? <Name onDone={refresh} />
           : screen.at === 'result' ? <Result dive={screen.dive} guest={profile.guest} onAgain={start} onBack={home} />
           : screen.at === 'logbook' && !profile.guest ? <Logbook onStart={start} onHome={() => history.back()} />
-          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onHome={() => history.back()} />
+          : screen.at === 'profile' && !profile.guest ? <ProfilePage profile={profile} me={me} refresh={refresh} onPick={pick} onVisit={visit} onHome={() => history.back()} />
+          : screen.at === 'challenges' && !profile.guest ? <Challenges me={me} onBack={() => history.back()} />
+          : screen.at === 'freellions' && !profile.guest ? <Freellions packs={profile.packs} onBack={() => history.back()} />
           : <Home profile={profile} me={me} onStart={start} onVisit={visit} />}
       </main>
     </>
