@@ -1,8 +1,6 @@
--- A Challenge can be taken again when the player has had its Prompts before, for example when a friend sends their own ones back.
--- They know good answers by then, so that Dive stays off the leaderboard.
-alter table game.dives add column if not exists replay boolean not null default false;
-
--- Unchanged, except that it marks a replay instead of refusing it.
+-- A Challenge is played once, and only a Dive that was not a Challenge itself can be sent as one.
+-- To challenge a friend back, a player starts a new Dive. So nobody ever gets Prompts whose answers they have seen.
+-- Both functions are unchanged, except for that rule.
 create or replace function public.start_dive(p_pack text default null, p_challenge uuid default null) returns uuid
 language plpgsql security definer set search_path = ''
 as $$
@@ -23,15 +21,16 @@ begin
     if exists (select 1 from game.dives where id = p_challenge and user_id = me) then
       raise exception 'This is your own dive. Send the link to a friend.';
     end if;
+    if exists (select 1 from game.dives where id = p_challenge and challenge_of is not null) then
+      raise exception 'This dive was a challenge itself. Ask your friend to send a new dive.';
+    end if;
+    if game.played(me, p_challenge) then raise exception 'You already played these seven questions.'; end if;
     begin
-      insert into game.dives (user_id, pack, challenge_of, replay)
-      select me, pack, id, game.played(me, id) from game.dives where id = p_challenge returning id into new_id;
+      insert into game.dives (user_id, pack, challenge_of)
+      select me, pack, id from game.dives where id = p_challenge returning id into new_id;
     exception when unique_violation then
       raise exception 'You already took this challenge.';
     end;
-    -- A dive with these Prompts that is still open is a replay too, or it could be finished after learning the answers in this one.
-    update game.dives d set replay = true where user_id = me and finished_at is null and 7 = (
-      select count(*) from game.steps where dive_id = d.id and prompt_id in (select prompt_id from game.steps where dive_id = p_challenge));
     insert into game.steps (dive_id, pos, prompt_id)
     select new_id, pos, prompt_id from game.steps where dive_id = p_challenge;
     return new_id;
@@ -80,10 +79,9 @@ declare me uuid := auth.uid(); -- empty for a visitor who has not played yet
 begin
   return (select jsonb_build_object('name', m.name, 'score', d.score, 'mine', d.user_id is not distinct from me,
             'pack', (select name from game.packs where slug = d.pack),
-            'taken', exists (select 1 from game.dives x where x.challenge_of = d.id and x.user_id = me),
-            'replay', game.played(me, d.id))
+            'taken', game.played(me, d.id))
           from game.dives d join game.members m using (user_id)
-          where d.id = p_dive and d.finished_at is not null);
+          where d.id = p_dive and d.finished_at is not null and d.challenge_of is null);
 end $$;
 
 -- Only Infinite dives count: packs are not equally hard, and a player could pick their easiest one.
@@ -103,7 +101,7 @@ begin
       select max(score) as best, count(*) as dives,
              -- weeks start on Monday, Manila time
              max(score) filter (where finished_at >= date_trunc('week', now() at time zone 'Asia/Manila') at time zone 'Asia/Manila') as week
-      from game.dives d where d.user_id = m.user_id and d.finished_at is not null and d.pack is null and not d.replay) b on true);
+      from game.dives d where d.user_id = m.user_id and d.finished_at is not null and d.pack is null) b on true);
 end $$;
 
 -- Freellions found is only a count for each pack: the same answer to the same Prompt counts once, in finished Dives.

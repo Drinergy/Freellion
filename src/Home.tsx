@@ -30,7 +30,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
               ? <LogIn why={`Log in to take this challenge. ${challenge.name} will see your player name and score.`} />
               : <>
                 <button className="big" onClick={() => onStart(null, id!)}>Beat {challenge.name}</button>
-                <p className="note">{challenge.name} will see your player name and score.{challenge.replay && !challenge.pack && ' You have played these questions before, so this dive will not count on the leaderboard.'}</p>
+                <p className="note">{challenge.name} will see your player name and score.</p>
               </>)}
           </div>
         )}

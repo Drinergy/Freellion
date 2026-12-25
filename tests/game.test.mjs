@@ -120,38 +120,26 @@ test('challenges use the same prompts, once per friend', async () => {
   const b = await play(ana, await ana('start_dive', { p_challenge: mine }), 'laksa')
   assert.deepEqual(b.steps.map(s => s.text), a.steps.map(s => s.text))
   assert.deepEqual(b.rival, { name: 'Ben', score: 70 })
-  await assert.rejects(ana('start_dive', { p_challenge: mine }), /already took/)
-  // Ana sends hers on. Ben made these questions: he can take them again, but his score stays off the leaderboard.
+  await assert.rejects(ana('start_dive', { p_challenge: mine }), /already played/)
+  // Ana cannot send hers on, not even to someone who never saw these questions.
   const { rows: [{ id }] } = await db.query('select id from game.dives where challenge_of = $1', [mine])
-  const { taken, replay } = await ben('challenge_info', { p_dive: id })
-  assert.deepEqual([taken, replay], [false, true])
-  const bens = async () => (await ben('leaderboard')).find(r => r.me), before = await bens()
-  const again = await play(ben, await ben('start_dive', { p_challenge: id }), 'laksa')
-  assert.equal(again.score, 700)
-  assert.deepEqual(await bens(), before, 'not even counted as a dive there')
-  assert.equal((await ana('challenge_info', { p_dive: mine })).replay, true)
-  await assert.rejects(ben('start_dive', { p_challenge: id }), /already took/)
-})
+  const KIM = '00000000-0000-0000-0000-0000000000f4', kim = as(KIM)
+  await kim('set_name', { p_name: 'Kim' })
+  for (const who of [ben, kim]) {
+    assert.equal(await who('challenge_info', { p_dive: id }), null)
+    await assert.rejects(who('start_dive', { p_challenge: id }), /was a challenge itself/)
+  }
+  // Without its sender it looks like a new dive, but whoever played these questions still cannot take it.
+  await db.query('update game.dives set challenge_of = null where id = $1', [id])
+  await assert.rejects(ben('start_dive', { p_challenge: id }), /already played/)
+  await db.query('update game.dives set challenge_of = $1 where id = $2', [mine, id])
 
-test('a challenge left open cannot reach the leaderboard after playing a copy of it', async () => {
-  const IVY = '00000000-0000-0000-0000-0000000000f4', JO = '00000000-0000-0000-0000-0000000000f5', ivy = as(IVY), jo = as(JO)
-  await ivy('set_name', { p_name: 'Ivy' })
-  await jo('set_name', { p_name: 'Jo' })
-  const first = await ivy('start_dive')
-  await play(ivy, first, 'ramen')
-  const { rows: [{ id: copy }] } = await db.query('insert into game.dives (user_id, challenge_of, score, finished_at) values ($1, $2, 70, now()) returning id', [BEN, first])
-  await db.query('insert into game.steps (dive_id, pos, prompt_id) select $1, pos, prompt_id from game.steps where dive_id = $2', [copy, first])
-  const other = await jo('start_dive'), pack = await jo('start_dive', { p_pack: 'food' })
-  const parked = await jo('start_dive', { p_challenge: first })
-  await play(jo, await jo('start_dive', { p_challenge: copy }), 'ramen') // Jo learns the answers here
-  await play(jo, parked, 'laksa')
-  assert.equal((await jo('leaderboard')).find(r => r.me).all, null)
-  await play(jo, pack, 'laksa')
-  assert.equal((await jo('leaderboard')).find(r => r.me).all, null, 'pack dives do not count')
-  await play(jo, other, 'ramen')
-  assert.equal((await jo('leaderboard')).find(r => r.me).all, 70, 'other open Infinite dives still count')
-  await db.query('delete from auth.users where id = any($1)', [[IVY, JO]])
-  await db.query('delete from game.dives where id = $1', [copy])
+  const best = async () => (await kim('leaderboard')).find(r => r.me).all
+  await play(kim, await kim('start_dive', { p_pack: 'food' }), 'laksa')
+  assert.equal(await best(), null, 'pack dives do not count')
+  await play(kim, await kim('start_dive', { p_challenge: mine }), 'ramen')
+  assert.equal(await best(), 70, 'an Infinite challenge does')
+  await db.query('delete from auth.users where id = $1', [KIM])
 })
 
 test('Review adds points to the original dive and teaches the game', async () => {

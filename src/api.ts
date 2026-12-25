@@ -12,7 +12,7 @@ export type Verdict =
 export type Rejected = { id: number; body: string; status: 'rejected' | 'pending' | 'approved' | 'denied' }
 export type Step = { pos: number; text: string; label: string | null; tier: number | null; points: number; rejected: Rejected[] }
 export type Result = { score: number; pack: string | null; rival: { name: string; score: number } | null; steps: Step[] }
-export type Challenge = { name: string; score: number; mine: boolean; pack: string | null; taken: boolean; replay: boolean }
+export type Challenge = { name: string; score: number; mine: boolean; pack: string | null; taken: boolean }
 export type Row = { name: string; me: boolean; character: string; week: number | null; all: number | null; dives: number }
 export type Logbook = { total: number; best: number; dives: { id: string; pack: string | null; score: number; finished_at: string }[] }
 

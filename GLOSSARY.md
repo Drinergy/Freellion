@@ -37,7 +37,7 @@ The finished Dives of one logged-in player, newest first. Only that player can o
 _Avoid_: History, past games
 
 **Challenge**:
-A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score. The friend has to log in, and you see their name and score once they finish.
+A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score. The friend has to log in, and you see their name and score once they finish. Each friend can play it once. The Dive they play is not a Challenge they can send: to challenge you back, they start a new Dive.
 _Avoid_: Match, versus
 
 **Tier**:
