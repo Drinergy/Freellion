@@ -34,9 +34,10 @@ export function Result({ dive, guest, onAgain, onBack }: { dive: string; guest: 
       {error && <p className="error" role="alert">{error}</p>}
       {!onAgain ? <Back to="Back to your dives" onClick={onBack} /> : <div className="row">
         <button className="big" autoFocus onClick={() => onAgain(data.pack)}>Dive again</button>
-        {!guest && <button onClick={async () => setLink(await share(`I scored ${score} on Freellion. Same seven questions, your turn.`, `${location.origin}/?challenge=${dive}`))}>Challenge a friend</button>}
+        {!guest && !rival && <button onClick={async () => setLink(await share(`I scored ${score} on Freellion. Same seven questions, your turn.`, `${location.origin}/?challenge=${dive}`))}>Challenge a friend</button>}
         <button onClick={onBack}>Home</button>
       </div>}
+      {onAgain && rival && <p className="note">To challenge {rival.name} back, start a new dive and send that one.</p>}
       <p className="note" role="status">{link}</p>
       {guest && <LogIn why="You played this dive as a guest, so it won’t move to your account. Log in before your next one to keep it, join the leaderboard and challenge friends." />}
       <Met metres={score * 10} />

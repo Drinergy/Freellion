@@ -25,7 +25,7 @@ A set of Prompts that share one subject. Every pack is free.
 _Avoid_: Category, premium pack
 
 **Group**:
-Everyone who has logged in. They share one leaderboard.
+Everyone who has logged in. They share one leaderboard, which counts only Infinite dives.
 _Avoid_: Team, party, room
 
 **Guest**:
@@ -37,7 +37,7 @@ The finished Dives of one logged-in player, newest first. Only that player can o
 _Avoid_: History, past games
 
 **Challenge**:
-A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score. The friend has to log in, and you see their name and score once they finish.
+A link that gives a friend the same 7 Prompts as a Dive you finished, so they can try to beat your score. The friend has to log in, and you see their name and score once they finish. Each friend can play it once. The Dive they play is not a Challenge they can send: to challenge you back, they start a new Dive.
 _Avoid_: Match, versus
 
 **Tier**:
@@ -45,7 +45,7 @@ How rare an accepted answer is for a Prompt, which sets its points: Surface 10, 
 _Avoid_: Level, rank
 
 **Freellions found**:
-Every different answer a player gave in finished Dives while its Tier was Freellion. The same answer to the same Prompt counts once.
+How many different answers a player gave in finished Dives while their Tier was Freellion. The same answer to the same Prompt counts once. The answers themselves are not shown.
 _Avoid_: Collection, achievements
 
 **Zone**:
