@@ -93,7 +93,7 @@ const packs = {
       ['mov-dc', 'dark knight', 'The Dark Knight', 0], ['mov-dc', 'batman vs superman', 'Batman v Superman: Dawn of Justice', 1],
       ['mov-christmas', 'grinch', 'The Grinch', 0], ['mov-christmas', 'die hard', 'Die Hard', 1],
       ['mov-horror', 'conjuring', 'The Conjuring', 0], ['mov-horror', 'chucky', "Child's Play", 1], ['mov-horror', 'saw 5', 'Saw V', 2],
-      ['mov-animated', 'iron giant', 'The Iron Giant', 2], ['mov-animated', 'raya', 'Raya and the Last Dragon', 2], ['mov-animated', 'finding nemo', 'Finding Nemo', 0], ['mov-animated', 'spirited away', 'Spirited Away', 1],
+      ['vid-sports', 'fifa 17', 'FIFA', 0], ['vid-sports', 'nhl 17', 'NHL', 1], ['vid-racing', 'burnout 3', 'Burnout 3: Takedown', 2], ['vid-rpg', 'dark souls 3', 'Dark Souls III', 2], ['bra-hotel', 'marriott hotel', 'Marriott', 0], ['bra-toy', 'robots', 'Robot', 2], ['vid-sports', 'nba 2k16', 'NBA 2K', 0], ['vid-platformer', 'sonic 3', 'Sonic the Hedgehog 3', 2], ['vid-strategy', 'warhammer 3', 'Total War: Warhammer III', 2], ['bra-hotel', 'crimson hotel', 'Crimson', 3], ['mov-animated', 'iron giant', 'The Iron Giant', 2], ['mov-animated', 'raya', 'Raya and the Last Dragon', 2], ['mov-animated', 'finding nemo', 'Finding Nemo', 0], ['mov-animated', 'spirited away', 'Spirited Away', 1],
       ['mov-musical', 'les mis', 'Les Misérables', 0], ['mov-musical', 'singing in the rain', "Singin' in the Rain", 1],
       ['mov-romcom', 'crazy rich asians', 'Crazy Rich Asians', 0], ['mov-romcom', 'bridget jones', "Bridget Jones's Diary", 1],
     ],

@@ -79,6 +79,8 @@ function shorter(p, name) {
     out.push(digits, ...(/: | – /.test(name) ? [name.split(/: | – /)[0], name.split(/: | – /).at(-1)] : []))
   }
   if (p.id.startsWith('vid-')) out.push(name.replace(/\b[IVX]{2,}\b|(?<=Fantasy )[VX]\b/g, r => ROMAN[r] ?? r))
+  // "Burnout 3" for "Burnout 3: Takedown".
+  if (p.numbered && p.id.startsWith('vid-')) out.push(...[name, out.at(-1)].flatMap(n => /^.+ (\d+|[IVX]+)(?=: )/.exec(n)?.[0] ?? []))
   return out
 }
 const plural = s => /[ml]ouse$/i.test(s) ? s.slice(0, -4) + 'ice' : /wolf$/i.test(s) ? s.slice(0, -1) + 'ves'
@@ -118,6 +120,7 @@ for (const p of prompts) {
   }
   // Short words get no typo allowance, so "apples" would miss "Apple".
   if (p.plural) for (const a of answers) a.aliases.push(plural(a.label))
+  if (p.id === 'bra-hotel') for (const a of answers) if (!/hotel/i.test(a.label)) a.aliases.push(`${a.label} Hotel`)
   lines.push(JSON.stringify({ id: p.id, pack: PACK[p.id.split('-')[0]], text: p.text, like: p.like, answers }))
   console.log(p.id.padEnd(20), String(answers.length).padStart(4), '|', answers.slice(0, 5).map(a => a.label).join(', '), '...', answers.slice(-3).map(a => a.label).join(', '))
 }
