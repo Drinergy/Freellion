@@ -175,9 +175,12 @@ main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .start { font-size: 1.625rem; padding: 1.1rem 1.75rem; }
 
 .packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; width: 100%; }
-.pack { --tile: var(--teal); display: grid; justify-items: start; align-content: space-between; gap: .5rem; padding: .7rem; background: var(--tile); color: var(--deep); font-size: clamp(.9375rem, 4vw, 1.25rem); text-align: left; }
-.pack:hover { background: color-mix(in oklab, var(--tile), white 25%); }
+.pack { --tile: var(--teal); display: grid; justify-items: start; align-content: space-between; gap: .5rem; padding: .7rem; background: var(--tile); color: var(--deep); font-size: clamp(.75rem, 4vw, 1.25rem); text-align: left; }
+button.pack:hover { background: color-mix(in oklab, var(--tile), white 25%); }
 .pack:focus-visible { outline-color: var(--deep); outline-offset: -7px; }
+ul.packs { list-style: none; padding: 0; }
+li.pack { font-family: var(--pixel); font-weight: 600; line-height: 1.2; clip-path: var(--notch); }
+li.pack b { font: 700 2rem/1 'Atkinson Hyperlegible', sans-serif; }
 .food { --tile: #ffd685; } .geography { --tile: #86c5f7; } .movies { --tile: #ff9a9a; }
 .music { --tile: #ffb8cc; } .animals { --tile: #9be8a0; } .sports { --tile: #8fe3f5; } .games { --tile: #c3cfd2; } .science { --tile: #dcf08a; } .brands { --tile: #fff0c9; }
 
@@ -215,7 +218,6 @@ main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .duels h2 { font-size: 1.25rem; line-height: 1.4; color: var(--accent); overflow-wrap: anywhere; }
 .duels em { font-style: normal; background: var(--lamp); color: var(--deep); padding: 0 .4em; margin-left: .5em; font-size: 1rem; display: inline-block; }
 .duels .ropes > li { flex: 1 1 0; min-width: 0; padding-top: calc(var(--depth) * 5rem + .75rem); background-size: 3px calc(var(--depth) * 5rem + 1rem); }
-.pack[aria-pressed='true'] { box-shadow: inset 0 0 0 5px var(--deep); }
 
 /* The profile is a cut through the sea: every zone in its own colours, on one rope, with your lantern at your deepest point */
 .profile { justify-items: stretch; }

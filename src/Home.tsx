@@ -25,12 +25,12 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
         <p className="lead">It’s like Family Feud. You dive deeper the rarer your answer.</p>
         {challenge && !challenge.mine && (
           <div className="challenge">
-            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already played these seven questions.' : 'You get the same seven questions.'}</p>
+            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already took this challenge.' : 'You get the same seven questions.'}</p>
             {!challenge.taken && (profile.guest
               ? <LogIn why={`Log in to take this challenge. ${challenge.name} will see your player name and score.`} />
               : <>
                 <button className="big" onClick={() => onStart(null, id!)}>Beat {challenge.name}</button>
-                <p className="note">{challenge.name} will see your player name and score.</p>
+                <p className="note">{challenge.name} will see your player name and score.{challenge.replay && ' You have played these questions before, so this dive will not count on the leaderboard.'}</p>
               </>)}
           </div>
         )}

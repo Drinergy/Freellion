@@ -45,7 +45,7 @@ How rare an accepted answer is for a Prompt, which sets its points: Surface 10, 
 _Avoid_: Level, rank
 
 **Freellions found**:
-Every different answer a player gave in finished Dives while its Tier was Freellion. The same answer to the same Prompt counts once.
+How many different answers a player gave in finished Dives while their Tier was Freellion. The same answer to the same Prompt counts once. The answers themselves are not shown.
 _Avoid_: Collection, achievements
 
 **Zone**:
