@@ -12,8 +12,15 @@ import { zoneAt, ZONES } from './zones'
 export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: Creature; onStart: (pack: string | null, challenge?: string) => void; onVisit: (page: Page) => void }) {
   const id = sessionStorage.getItem('challenge')
   const [challenge, setChallenge] = useState<Challenge | null>(null)
+  const [problem, setProblem] = useState('')
   const [invite, setInvite] = useState('')
-  useEffect(() => { if (id) api.challenge(id).then(setChallenge, () => {}) }, [id])
+  useEffect(() => {
+    if (id) api.challenge(id).then(c => {
+      if (c) return setChallenge(c)
+      setProblem('This challenge is no longer available. Ask your friend to send a new one.')
+      sessionStorage.removeItem('challenge')
+    }, () => setProblem('Could not open this challenge. Refresh the page, or ask your friend for the link again.'))
+  }, [id])
   // Scrolling down Home is a dive too: its last line is always 650 m down, among the whales.
   useEffect(() => followScroll(650), [])
   return (
@@ -23,9 +30,10 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
           {[...'Freellion'].map((c, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as React.CSSProperties}>{c}</span>)}
         </h1>
         <p className="lead">It’s like Family Feud. You dive deeper the rarer your answer.</p>
+        {problem && <p className="challenge" role="alert">{problem}</p>}
         {challenge && !challenge.mine && (
           <div className="challenge">
-            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already played these seven questions.' : 'You get the same seven questions.'}</p>
+            <p><strong>{challenge.name} scored {challenge.score}</strong>{challenge.pack && ` in ${challenge.pack}`}. {challenge.taken ? 'You already took this challenge.' : 'You get the same seven questions.'}</p>
             {!challenge.taken && (profile.guest
               ? <LogIn why={`Log in to take this challenge. ${challenge.name} will see your player name and score.`} />
               : <>
@@ -47,7 +55,7 @@ export function Home({ profile, me, onStart, onVisit }: { profile: Profile; me: 
         ))}</div>
       </section>
       {profile.guest
-        ? <section className="board"><h2>Deepest dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
+        ? <section className="board"><h2>Deepest Infinite dives</h2><LogIn why="You’re playing as a guest. Log in to keep your dives, hang your squid here and challenge friends. Guest dives don’t move to your account." /></section>
         : <>
           <Board me={me} />
           <section>
@@ -73,14 +81,14 @@ function Board({ me }: { me: Creature }) {
   return (
     <section className="board">
       <div className="boardhead">
-        <h2>Deepest dives</h2>
+        <h2>Deepest Infinite dives</h2>
         <div role="group" aria-label="Time span">
           <button className="link" aria-pressed={span === 'week'} onClick={() => setSpan('week')}>This week</button>
           <button className="link" aria-pressed={span === 'all'} onClick={() => setSpan('all')}>All time</button>
         </div>
       </div>
       {failed && <p className="note" role="alert">Could not load the leaderboard. Refresh the page to try again.</p>}
-      {rows && !ranked.length && <p className="note">Nobody has finished a dive {span === 'week' ? 'this week' : 'yet'}. Go first.</p>}
+      {rows && !ranked.length && <p className="note">Nobody has finished an Infinite dive {span === 'week' ? 'this week' : 'yet'}. Go first.</p>}
       {ranked.length > 0 && <ol className="ropes">{ranked.map((r, i) => (
         <li key={r.name} className={r.me ? 'me' : ''} data-zone={zoneAt(r[span]! * 10)} style={{ '--depth': r[span]! / 700 } as React.CSSProperties}>
           {i === 0 && <Sprite art={CROWN} size={3} />}

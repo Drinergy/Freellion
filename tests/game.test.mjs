@@ -121,10 +121,25 @@ test('challenges use the same prompts, once per friend', async () => {
   assert.deepEqual(b.steps.map(s => s.text), a.steps.map(s => s.text))
   assert.deepEqual(b.rival, { name: 'Ben', score: 70 })
   await assert.rejects(ana('start_dive', { p_challenge: mine }), /already played/)
-  // Ana sends hers on. Ben made these questions, so he cannot take them again for a better score.
+  // Ana cannot send hers on, not even to someone who never saw these questions.
   const { rows: [{ id }] } = await db.query('select id from game.dives where challenge_of = $1', [mine])
-  assert.equal((await ben('challenge_info', { p_dive: id })).taken, true)
+  const KIM = '00000000-0000-0000-0000-0000000000f4', kim = as(KIM)
+  await kim('set_name', { p_name: 'Kim' })
+  for (const who of [ben, kim]) {
+    assert.equal(await who('challenge_info', { p_dive: id }), null)
+    await assert.rejects(who('start_dive', { p_challenge: id }), /was a challenge itself/)
+  }
+  // Without its sender it looks like a new dive, but whoever played these questions still cannot take it.
+  await db.query('update game.dives set challenge_of = null where id = $1', [id])
   await assert.rejects(ben('start_dive', { p_challenge: id }), /already played/)
+  await db.query('update game.dives set challenge_of = $1 where id = $2', [mine, id])
+
+  const best = async () => (await kim('leaderboard')).find(r => r.me).all
+  await play(kim, await kim('start_dive', { p_pack: 'food' }), 'laksa')
+  assert.equal(await best(), null, 'pack dives do not count')
+  await play(kim, await kim('start_dive', { p_challenge: mine }), 'ramen')
+  assert.equal(await best(), 70, 'an Infinite challenge does')
+  await db.query('delete from auth.users where id = $1', [KIM])
 })
 
 test('Review adds points to the original dive and teaches the game', async () => {
@@ -274,8 +289,6 @@ test('Your challenges keeps the two lists apart and counts new ones until you lo
 
 test('Freellions found counts an answer once per prompt, from finished dives only', async () => {
   const HAL = '00000000-0000-0000-0000-0000000000f3', hal = as(HAL)
-  await assert.rejects(guest('my_freellions'), /Log in/)
-  await assert.rejects(rpc(db, 'anon', null, 'my_freellions'), /permission denied/)
   await hal('set_name', { p_name: 'Hal' })
   const dive = async (rows, finished) => {
     const { rows: [{ id }] } = await db.query('insert into game.dives (user_id, finished_at) values ($1, $2) returning id', [HAL, finished])
@@ -285,9 +298,9 @@ test('Freellions found counts an answer once per prompt, from finished dives onl
   await dive([['f0', 'Laksa', 4], ['f1', 'Laksa', 4], ['g0', 'Ramen', 0]], '2026-01-01')
   await dive([['f0', 'Laksa', 4], ['g1', 'Dark Souls II', 4], ['g2', null, null]], '2026-01-02')
   await dive([['g3', 'Laksa', 4]], null) // left early
-  assert.deepEqual(await hal('my_freellions'), [
-    { pack: 'geography', text: 'Prompt g1', label: 'Dark Souls II' },
-    { pack: 'food', text: 'Prompt f0', label: 'Laksa' }, { pack: 'food', text: 'Prompt f1', label: 'Laksa' }])
+  const profile = await hal('my_profile')
+  assert.deepEqual(profile.packs.filter(p => p.found).map(p => [p.slug, p.found]), [['food', 2], ['geography', 1]])
+  assert.ok(!/Laksa|Dark Souls|Prompt/.test(JSON.stringify(profile)), 'only counts, never an answer or a question')
   await db.query('delete from auth.users where id = $1', [HAL])
 })
 
