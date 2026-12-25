@@ -128,6 +128,10 @@ begin
         -- "Rocky III" is not a typo of "Rocky II", nor "Rocky II" of "Rocky". The label tells a number from the end of "Phoenix".
         and case when a.label ~ '\m[IVX]+$' then substring(s.norm from '[ivx]*$') = substring(p_norm from '[ivx]*$')
                  else p_norm !~ ('^' || s.norm || '(ii|iii|iv|vi|(?<!v)v|(?<!x)x)$') end
+        -- "Black Panther II" can be another spelling of "Wakanda Forever", so two different numbers never match.
+        and not (substring(s.norm from '[ivx]*$') <> substring(p_norm from '[ivx]*$')
+                 and substring(s.norm from '[ivx]*$') ~ '^(ii|iii|iv|vi|vii|viii|ix)$'
+                 and substring(p_norm from '[ivx]*$') ~ '^(ii|iii|iv|v|vi|vii|viii|ix)$')
     ), measured as (
       select answer_id, allowed, game.typos(norm, p_norm, allowed) as d from near where allowed > 0
     ), ok as (
