@@ -50,7 +50,7 @@ export function Sprite({ art, size = 4 }: { art: string[]; size?: number }) {
   )
 }
 
-const ARROW = ['...w.....', '..ww.....', '.wwwwwwww', 'wwwwwwwww', '.wwwwwwww', '..ww.....', '...w.....']
+export const ARROW = ['...w.....', '..ww.....', '.wwwwwwww', 'wwwwwwwww', '.wwwwwwww', '..ww.....', '...w.....']
 export const Back = ({ to, onClick }: { to: string; onClick: () => void }) => (
   <button className="goback" autoFocus onClick={onClick}><Sprite art={ARROW} size={2} /> {to}</button>
 )

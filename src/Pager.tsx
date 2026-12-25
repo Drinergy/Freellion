@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { ARROW, Sprite } from './sprites'
+
+const RIGHT = ARROW.map(row => [...row].reverse().join(''))
 
 type Turn = { page: number; pages: number; onTurn: (by: 1 | -1) => void }
 
@@ -8,12 +11,12 @@ export function Pager({ page, pages, onTurn }: Turn) {
   const bar = useRef<HTMLElement>(null), last = useRef(page)
   useEffect(() => { if (last.current !== page) bar.current?.previousElementSibling?.scrollIntoView(); last.current = page }, [page])
   if (pages < 2) return null
-  const turn = (by: 1 | -1, off: boolean, label: string) => <button aria-disabled={off} onClick={() => { if (!off) onTurn(by) }}>{label}</button>
+  const turn = (by: 1 | -1, off: boolean, label: React.ReactNode) => <button className="goback" aria-disabled={off} onClick={() => { if (!off) onTurn(by) }}>{label}</button>
   return (
     <nav ref={bar} className="row" aria-label="Pages">
-      {turn(-1, page === 1, 'Newer')}
+      {turn(-1, page === 1, <><Sprite art={ARROW} size={2} /> Newer</>)}
       <span role="status">Page {page} of {pages}</span>
-      {turn(1, page === pages, 'Older')}
+      {turn(1, page === pages, <>Older <Sprite art={RIGHT} size={2} /></>)}
     </nav>
   )
 }

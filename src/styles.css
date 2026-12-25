@@ -196,6 +196,7 @@ main:has(.home, .profile) { align-content: start; padding-top: 19svh; }
 .logbook { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1.5rem 0; border: 0; overflow: visible; }
 .logbook li { border-top: 4px solid var(--line); padding-inline: .25rem; }
 .goback { display: flex; align-items: center; gap: .6rem; }
+@media (max-width: 479px) { nav.row > span { order: -1; flex-basis: 100%; } } /* so Newer and Older stay side by side */
 .logbook button { width: 100%; padding: .6rem .4rem; display: grid; justify-items: center; align-content: end; gap: .2rem; font: .9375rem/1.25 'Atkinson Hyperlegible', sans-serif; }
 
 /* A challenge is two ropes side by side */
