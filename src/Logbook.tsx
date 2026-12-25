@@ -6,6 +6,7 @@ import { scene } from './scene'
 import { Loading, Sprite } from './sprites'
 import { zoneAt, ZONES } from './zones'
 
+const ARROW = ['...w.....', '..ww.....', '.wwwwwwww', 'wwwwwwwww', '.wwwwwwww', '..ww.....', '...w.....']
 const THIS_YEAR = new Date().getFullYear()
 const when = (iso: string) => {
   const d = new Date(iso)
@@ -38,7 +39,7 @@ export function Logbook({ onStart, onHome }: { onStart: (pack: string | null) =>
         : 'No dives yet.'}</p>}
       <div className="row">
         {data?.total === 0 && <button className="big start" onClick={() => onStart(null)}>Start an Infinite dive</button>}
-        <button onClick={onHome}>Home</button>
+        <button className="goback" onClick={onHome}><Sprite art={ARROW} size={2} /> Home</button>
       </div>
       {data && data.total > 0 && <ol className="ropes logbook">{data.dives.map(d => {
         const metres = d.score * 10, zone = zoneAt(metres)
